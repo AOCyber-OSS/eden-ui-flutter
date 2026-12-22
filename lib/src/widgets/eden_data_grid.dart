@@ -192,7 +192,25 @@ class EdenDataGrid<T> extends StatefulWidget {
 
 class _EdenDataGridState<T> extends State<EdenDataGrid<T>> {
   final ScrollController _horizontalScroll = ScrollController();
-  late Map<String, double> _columnWidths;
+  /// Resolved width of every column for the current layout, keyed by column
+  /// id. Re-derived on every build by [_resolveColumnWidths]; never the source
+  /// of truth for a width the user chose (that is [_userWidths]).
+  final Map<String, double> _columnWidths = <String, double>{};
+
+  /// Widths the user set by dragging a resize handle, keyed by column id.
+  ///
+  /// Kept apart from [_columnWidths] so a rebuild (the grid's own, a parent
+  /// `setState`, a viewport resize) cannot re-derive them away. A user-sized
+  /// column, flex or not, is laid out at this width and the columns that
+  /// still flex share what is left.
+  final Map<String, double> _userWidths = <String, double>{};
+
+  /// Width of the column under the active resize drag when the drag began,
+  /// and the horizontal distance dragged since. Tracking the total rather
+  /// than adding each delta to a clamped width keeps the edge under the
+  /// pointer after the drag has pushed past the column's minimum.
+  double _resizeStartWidth = 0;
+  double _resizeDragDistance = 0;
   int? _hoveredRow;
 
   /// Internal column order maintained as a list of column ids.
@@ -208,14 +226,18 @@ class _EdenDataGridState<T> extends State<EdenDataGrid<T>> {
   void initState() {
     super.initState();
     _initColumnOrder();
-    _initColumnWidths();
+    _resolveColumnWidths(null);
   }
 
   @override
   void didUpdateWidget(covariant EdenDataGrid<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Forget user widths only for columns that no longer exist: the parent
+    // passes a fresh column list on every build.
+    _userWidths.removeWhere(
+      (String id, double _) => _columnById(id) == null,
+    );
     if (oldWidget.columns.length != widget.columns.length) {
-      _initColumnWidths();
       _initColumnOrder();
     }
   }
@@ -224,35 +246,69 @@ class _EdenDataGridState<T> extends State<EdenDataGrid<T>> {
     _columnOrder = widget.columns.map((c) => c.id).toList();
   }
 
-  void _initColumnWidths() {
-    _columnWidths = {};
-    for (final col in widget.columns) {
-      _columnWidths[col.id] = col.width ?? (col.minWidth > 120 ? col.minWidth : 150);
-    }
-  }
+  /// Width of [col] when it does not flex: the user's width, else its
+  /// declared width, else the default.
+  double _baseWidth(EdenGridColumn<T> col) =>
+      _userWidths[col.id] ??
+      col.width ??
+      (col.minWidth > 120 ? col.minWidth : 150);
 
-  /// Redistribute column widths based on flex when the available width is known.
-  void _applyFlexWidths(double availableWidth) {
+  /// Whether [col] takes a share of the leftover width. A flex column the
+  /// user has resized holds its width instead.
+  bool _isFlexing(EdenGridColumn<T> col) =>
+      col.width == null &&
+      col.flex != null &&
+      col.flex! > 0 &&
+      !_userWidths.containsKey(col.id);
+
+  /// Resolves [_columnWidths] for a grid [availableWidth] wide (null when the
+  /// width is unbounded, where flex columns keep their default width).
+  ///
+  /// Every non-flexing column is counted at its ACTUAL width (user-resized or
+  /// declared), so widening one shrinks the flex columns instead of pushing
+  /// the right-most columns off the edge. A flex column whose share falls
+  /// below its minimum takes the minimum and the remaining flex columns
+  /// re-share what is left. Only when the minimums themselves cannot fit
+  /// does the content exceed the viewport, and the grid scrolls horizontally.
+  void _resolveColumnWidths(double? availableWidth) {
+    _columnWidths.clear();
+    for (final EdenGridColumn<T> col in widget.columns) {
+      _columnWidths[col.id] = _baseWidth(col);
+    }
+    if (availableWidth == null) return;
+
     double fixedTotal = 0;
-    double flexTotal = 0;
     if (widget.selectable) fixedTotal += 48;
     if (_showRowActions) fixedTotal += 120;
-    for (final col in _orderedVisibleColumns) {
-      if (col.width != null) {
-        fixedTotal += col.width!;
-      } else if (col.flex != null) {
-        flexTotal += col.flex!;
+    // The 1 px divider between the pinned and the scrolling regions.
+    if (_hasPinnedColumns) fixedTotal += 1;
+    final List<EdenGridColumn<T>> open = <EdenGridColumn<T>>[];
+    for (final EdenGridColumn<T> col in _orderedVisibleColumns) {
+      if (_isFlexing(col)) {
+        open.add(col);
       } else {
-        fixedTotal += _columnWidths[col.id] ?? 150;
+        fixedTotal += _columnWidths[col.id]!;
       }
     }
-    final remainingWidth = availableWidth - fixedTotal;
-    if (remainingWidth > 0 && flexTotal > 0) {
-      for (final col in _orderedVisibleColumns) {
-        if (col.width == null && col.flex != null) {
-          final flexWidth = (remainingWidth * col.flex! / flexTotal);
-          _columnWidths[col.id] = flexWidth.clamp(col.minWidth.toDouble(), double.infinity);
+
+    double remaining = availableWidth - fixedTotal;
+    while (open.isNotEmpty) {
+      final double flexTotal =
+          open.fold<double>(0, (double sum, EdenGridColumn<T> c) => sum + c.flex!);
+      final List<EdenGridColumn<T>> clamped = open
+          .where((EdenGridColumn<T> c) =>
+              remaining * c.flex! / flexTotal < c.minWidth)
+          .toList();
+      if (clamped.isEmpty) {
+        for (final EdenGridColumn<T> c in open) {
+          _columnWidths[c.id] = remaining * c.flex! / flexTotal;
         }
+        break;
+      }
+      for (final EdenGridColumn<T> c in clamped) {
+        _columnWidths[c.id] = c.minWidth;
+        remaining -= c.minWidth;
+        open.remove(c);
       }
     }
   }
@@ -501,9 +557,9 @@ class _EdenDataGridState<T> extends State<EdenDataGrid<T>> {
       clipBehavior: widget.bordered ? Clip.antiAlias : Clip.none,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          if (constraints.hasBoundedWidth) {
-            _applyFlexWidths(constraints.maxWidth);
-          }
+          _resolveColumnWidths(
+            constraints.hasBoundedWidth ? constraints.maxWidth : null,
+          );
           final hasBoundedHeight = constraints.hasBoundedHeight;
           final gridBody = Stack(
             children: [
@@ -862,12 +918,16 @@ class _EdenDataGridState<T> extends State<EdenDataGrid<T>> {
               child: Semantics(
                 label: 'Resize column ${col.label}',
                 child: GestureDetector(
+                  onHorizontalDragStart: (_) {
+                    _resizeStartWidth = _columnWidths[col.id] ?? col.minWidth;
+                    _resizeDragDistance = 0;
+                  },
                   onHorizontalDragUpdate: (details) {
                     setState(() {
-                      final current = _columnWidths[col.id] ?? col.minWidth;
-                      final next = (current + details.delta.dx)
-                          .clamp(col.minWidth, double.infinity);
-                      _columnWidths[col.id] = next;
+                      _resizeDragDistance += details.delta.dx;
+                      _userWidths[col.id] =
+                          (_resizeStartWidth + _resizeDragDistance)
+                              .clamp(col.minWidth, double.infinity);
                     });
                   },
                   child: MouseRegion(

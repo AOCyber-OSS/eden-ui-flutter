@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.2.2
+
+### Fixed — `EdenDataGrid` column drag-resize
+
+Found on eden-biz's Subscriptions table. All three were in how the grid derived column widths:
+
+- **A dragged flex column snapped back.** Flex widths were re-derived on every build and overwrote
+  the width the drag had just set, so a flex column could not be resized at all.
+- **Widening a fixed column pushed the right-most columns off screen.** The flex share was computed
+  from each fixed column's *declared* `width`, not its resized width, so the table grew wider than
+  the viewport and the row's action buttons slid past the visible edge.
+- **A flex column clamped to its `minWidth` overflowed.** It took its minimum without taking the room
+  back from the other flex columns, so callers had to over-size the grid to compensate.
+
+User-resized widths are now kept apart from the derived layout, keyed by column id, so they survive
+the grid's own rebuilds, a parent `setState`, a column being added and a viewport resize. Every
+non-flexing column counts at its actual width; a flex column below its minimum takes the minimum and
+the remaining flex columns re-share what is left. A user-resized flex column holds its width and the
+others flex around it. Only when the minimums themselves cannot fit does the content exceed the
+viewport, and the grid scrolls horizontally (as before). The pinned layout now also counts its 1 px
+divider. The public API is unchanged; sorting and row taps are unaffected by a resize drag.
+
 ## 2.2.1
 
 ### Fixed — "Null check operator used on a null value" from `SelectableRegion` on web
