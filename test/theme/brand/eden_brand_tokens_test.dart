@@ -87,7 +87,7 @@ void main() {
   });
 
   group('partner tokens (the TEST PARTNER fixture)', () {
-    final partner = kPartnerBrandColors;
+    const partner = kPartnerBrandColors;
 
     test('light: the blue primary drives the accent, green the accent2', () {
       final t = EdenBrandTokens.from(partner, Brightness.light);
