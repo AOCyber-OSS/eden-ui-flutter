@@ -1,6 +1,6 @@
 name: eden_ui_flutter
 description: Eden UI component library for Flutter — ported from the Eden UI Rails framework.
-version: 2.2.2
+version: 2.3.1
 
 environment:
   sdk: ^3.13.4

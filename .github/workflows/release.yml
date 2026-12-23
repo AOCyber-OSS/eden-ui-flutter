@@ -72,6 +72,8 @@ jobs:
     # git push origin "v…" and actions/github-script repos.createRelease.
     permissions:
       contents: write
+      # start oss-mirror after tagging, see the last step
+      actions: write
     needs: [test]
     runs-on: ubuntu-latest
     steps:
@@ -92,6 +94,21 @@ jobs:
             echo "exists=true" >> $GITHUB_OUTPUT
           else
             echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      # v2.3.0 was tagged by hand without bumping the pubspec, so the next
+      # release (v2.2.2) sorted BELOW it and consumers read an upgrade as a
+      # downgrade. A new release must sort above every stable tag.
+      - name: Refuse a version below the newest release tag
+        if: steps.check_tag.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          newest=$(git tag -l 'v[0-9]*' | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          highest=$(printf '%s\n%s\n' "$newest" "$VERSION" | sort -V | tail -1)
+          if [ "$highest" != "$VERSION" ]; then
+            echo "::error::pubspec version $VERSION is below the newest release tag v$newest; bump pubspec.yaml above it."
+            exit 1
           fi
 
       - name: Create release tag
@@ -118,3 +135,12 @@ jobs:
               name: `v${{ steps.version.outputs.version }}`,
               generate_release_notes: true
             });
+
+      # A tag pushed with GITHUB_TOKEN starts no other workflow, so oss-mirror
+      # never saw v2.2.2 and consumers, who resolve from the mirror, could not
+      # get it. workflow_dispatch is the documented exception to that rule.
+      - name: Mirror the new tag
+        if: steps.check_tag.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run oss-mirror.yml --repo "$GITHUB_REPOSITORY" --ref main
