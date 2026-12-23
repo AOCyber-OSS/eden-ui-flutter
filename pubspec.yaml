@@ -31,6 +31,8 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  # Dev-only: sha256 pins for the bundled brand fonts (test/theme/brand).
+  crypto: ^3.0.8
   # DEV-ONLY, deliberately. Two apps (eden-biz, aodex) pin this library by
   # path/git; anything under `dependencies:` would enter THEIR production
   # resolve. custom_lint and the local `lints/` package are build-time design
