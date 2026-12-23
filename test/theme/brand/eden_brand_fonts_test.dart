@@ -9,7 +9,6 @@
 // The width probe below is how these tests tell real glyphs from Ahem.
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:eden_ui_flutter/eden_ui.dart';

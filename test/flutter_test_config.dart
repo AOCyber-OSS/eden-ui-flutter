@@ -86,6 +86,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
+import 'package:eden_ui_flutter/testing.dart' show loadEdenBrandFonts;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -133,6 +134,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
 
   _serveEdenTestFonts(binding.defaultBinaryMessenger);
   await _loadBundledFonts();
+  // The v3 brand families under the names a `package:` style resolves to
+  // (the manifest registers only the bare names in this package's tests).
+  await loadEdenBrandFonts();
   await _assertRequiredFamiliesShapeGlyphs();
   await _warmEdenTypeFamilies();
 

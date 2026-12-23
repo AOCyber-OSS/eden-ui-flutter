@@ -403,6 +403,7 @@ export 'src/theme/eden_profile_fonts.dart';
 export 'src/theme/eden_adaptive_theme.dart';
 export 'src/theme/brand/eden_brand_contrast.dart';
 export 'src/theme/brand/eden_brand_tokens.dart';
+export 'src/theme/brand/eden_brand_fonts.dart';
 
 // ─────────── Objective 011 — Compliance overlay primitives Wave 1 ───────────
 export 'src/widgets/eden_classification_banner.dart';
