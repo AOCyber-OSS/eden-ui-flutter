@@ -171,18 +171,7 @@ class AwaitingCIBaseline {
 ///
 /// Leaving an entry here after its PNG lands would be a permanent hole in the
 /// floor wearing a temporary label.
-const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
-  AwaitingCIBaseline(
-    'brand-tokens_ao.light.png',
-    'New story brand-tokens/ao (Eden UI v3 step 2, feat/v3-brand-tokens). '
-        'Closed by the update_goldens dispatch on that branch.',
-  ),
-  AwaitingCIBaseline(
-    'brand-tokens_ao.dark.png',
-    'New story brand-tokens/ao (Eden UI v3 step 2, feat/v3-brand-tokens). '
-        'Closed by the update_goldens dispatch on that branch.',
-  ),
-];
+const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
 /// two files can be compared by one map lookup.
