@@ -133,8 +133,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
 
   _serveEdenTestFonts(binding.defaultBinaryMessenger);
   await _loadBundledFonts();
-  // The v3 brand families under the names a `package:` style resolves to
-  // (the manifest registers only the bare names in this package's tests).
+  // The v3 brand families under the names a `package:` style resolves to.
+  // They are plain assets, not in the FontManifest, so nothing above loads
+  // them: without this call every brand style renders in Ahem.
   await loadEdenBrandFonts();
   await _assertRequiredFamiliesShapeGlyphs();
   await _warmEdenTypeFamilies();

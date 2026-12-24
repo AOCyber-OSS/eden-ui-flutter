@@ -9,6 +9,14 @@
 /// `TextStyle(fontFamily: kEdenSansFamily, package: kEdenFontPackage)` asks
 /// for.
 ///
+/// Cost: Flutter bundles every package asset, so the 8 TTFs (~470 KB) are in
+/// every native app's binary whether or not the app calls this loader. Only
+/// web skips the download until the call.
+///
+/// A v3 app other than AODex also calls `registerEdenBrandFontLicenses()`
+/// once at startup, so both OFL texts appear on its licence page. AODex
+/// lists the families itself and does not call it.
+///
 /// A consumer whose goldens were drawn with other font bytes (AODex's
 /// `test/ui_eval/fonts/`) should keep its own loader and register the
 /// resolved names with those bytes instead: swapping the bytes is a golden
