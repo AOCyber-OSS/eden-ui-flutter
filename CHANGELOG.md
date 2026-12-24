@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.3.1
+
+Same library code as 2.2.2, renumbered so it sorts above v2.3.0.
+
+Tag v2.3.0 was cut on 2026-10-09 while the pubspec still said 2.2.1. The next release took its
+number from the pubspec, so v2.2.2 (2026-12-22) is the **newer** code with the **lower** number: an
+app on v2.3.0 does not have the `EdenDataGrid` resize fixes below, and moving to v2.2.2 looks like a
+downgrade. Apps on v2.3.0 or older should move to v2.3.1. The Release workflow now refuses a pubspec
+version that is not above every existing release tag. It also starts the public mirror after tagging;
+v2.2.2 was never mirrored, so apps could not resolve it.
+
 ## 2.2.2
 
 ### Fixed — `EdenDataGrid` column drag-resize
