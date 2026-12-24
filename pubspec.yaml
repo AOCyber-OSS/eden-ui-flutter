@@ -45,30 +45,8 @@ flutter:
   uses-material-design: true
   assets:
     - lib/dev_app/_assets/trades_react_reference/
-    # Eden UI v3 brand fonts: their OFL licenses ship with them.
-    - lib/assets/fonts/theme/OFL-PlusJakartaSans.txt
-    - lib/assets/fonts/theme/OFL-Outfit.txt
-  # Eden UI v3 brand fonts, byte-identical to aodex 0cc3c472a
-  # flutter/assets/fonts/theme/ with AODex's family names, so a consumer reads
-  # them as `TextStyle(fontFamily: kEdenSansFamily, package: kEdenFontPackage)`.
-  fonts:
-    - family: PlusJakartaSansShell
-      fonts:
-        - asset: lib/assets/fonts/theme/PlusJakartaSans-Regular.ttf
-          weight: 400
-        - asset: lib/assets/fonts/theme/PlusJakartaSans-Medium.ttf
-          weight: 500
-        - asset: lib/assets/fonts/theme/PlusJakartaSans-SemiBold.ttf
-          weight: 600
-        - asset: lib/assets/fonts/theme/PlusJakartaSans-Bold.ttf
-          weight: 700
-        - asset: lib/assets/fonts/theme/PlusJakartaSans-ExtraBold.ttf
-          weight: 800
-    - family: OutfitBundled
-      fonts:
-        - asset: lib/assets/fonts/theme/Outfit-SemiBold.ttf
-          weight: 600
-        - asset: lib/assets/fonts/theme/Outfit-Bold.ttf
-          weight: 700
-        - asset: lib/assets/fonts/theme/Outfit-ExtraBold.ttf
-          weight: 800
+    # Eden UI v3 brand fonts (TTFs + OFL licenses), byte-identical to aodex
+    # 0cc3c472a flutter/assets/fonts/theme/. Plain assets, NOT a `fonts:`
+    # block: they are opt-in, registered by loadEdenBrandFonts(), so an app
+    # not on v3 never downloads them on web before its first frame.
+    - lib/assets/fonts/theme/

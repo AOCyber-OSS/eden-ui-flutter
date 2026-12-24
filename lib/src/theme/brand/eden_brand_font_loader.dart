@@ -1,9 +1,13 @@
-/// Loads the Eden UI v3 brand fonts into a widget test.
+/// Opt-in loader for the Eden UI v3 brand fonts.
 ///
-/// `flutter test` does not register pubspec fonts by itself, so a style that
-/// names `package: kEdenFontPackage` would render in Ahem. Call
-/// [loadEdenBrandFonts] in `setUpAll` (or a `flutter_test_config.dart`) to
-/// register every bundled TTF under its package-resolved family name.
+/// The TTFs ship as plain package assets, not a pubspec `fonts:` block, so an
+/// app that has not moved to v3 never downloads them (on web, a `fonts:`
+/// block is fetched before the first frame). An app on v3 awaits
+/// [loadEdenBrandFonts] before `runApp`; a test calls it in `setUpAll` or a
+/// `flutter_test_config.dart`. Either way every TTF is registered under its
+/// package-resolved family name, the one
+/// `TextStyle(fontFamily: kEdenSansFamily, package: kEdenFontPackage)` asks
+/// for.
 ///
 /// A consumer whose goldens were drawn with other font bytes (AODex's
 /// `test/ui_eval/fonts/`) should keep its own loader and register the
@@ -13,7 +17,7 @@ library;
 
 import 'package:flutter/services.dart';
 
-import '../src/theme/brand/eden_brand_fonts.dart';
+import 'eden_brand_fonts.dart';
 
 /// Registers every brand TTF under [kEdenSansFamilyResolved] and
 /// [kEdenDisplayFamilyResolved]. Reads each file from [bundle] (default

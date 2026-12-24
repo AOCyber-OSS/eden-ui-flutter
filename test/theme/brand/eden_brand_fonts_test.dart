@@ -12,7 +12,6 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:eden_ui_flutter/eden_ui.dart';
-import 'package:eden_ui_flutter/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,33 +97,32 @@ void main() {
     }
   });
 
-  test('the font manifest declares both families with the AODex weights', () async {
+  // Opt-in (Mark 12-24): a `fonts:` block would make every web consumer
+  // download ~460 KB of TTFs before its first frame, v3 or not. As plain
+  // assets they cost nothing until an app calls loadEdenBrandFonts().
+  test('the font manifest does not declare the brand families', () async {
     final manifest =
         json.decode(await rootBundle.loadString('FontManifest.json'))
             as List<Object?>;
-    Map<int, String> weightsOf(String family) {
-      final entry = manifest.cast<Map<String, Object?>>().singleWhere(
-        (e) => e['family'] == family,
-      );
-      return {
-        for (final f in (entry['fonts']! as List<Object?>)
-            .cast<Map<String, Object?>>())
-          f['weight']! as int: f['asset']! as String,
-      };
-    }
+    final families = manifest
+        .cast<Map<String, Object?>>()
+        .map((e) => e['family'])
+        .toSet();
+    expect(families, isNot(contains(kEdenSansFamily)));
+    expect(families, isNot(contains(kEdenDisplayFamily)));
+    expect(families, isNot(contains(kEdenSansFamilyResolved)));
+    expect(families, isNot(contains(kEdenDisplayFamilyResolved)));
+  });
 
-    expect(weightsOf(kEdenSansFamily), {
-      400: '$_kFontDir/PlusJakartaSans-Regular.ttf',
-      500: '$_kFontDir/PlusJakartaSans-Medium.ttf',
-      600: '$_kFontDir/PlusJakartaSans-SemiBold.ttf',
-      700: '$_kFontDir/PlusJakartaSans-Bold.ttf',
-      800: '$_kFontDir/PlusJakartaSans-ExtraBold.ttf',
-    });
-    expect(weightsOf(kEdenDisplayFamily), {
-      600: '$_kFontDir/Outfit-SemiBold.ttf',
-      700: '$_kFontDir/Outfit-Bold.ttf',
-      800: '$_kFontDir/Outfit-ExtraBold.ttf',
-    });
+  test('every brand TTF is a plain asset the loader can read', () async {
+    final assets = (await AssetManifest.loadFromAssetBundle(rootBundle))
+        .listAssets()
+        .toSet();
+    for (final files in kEdenBrandFontFiles.values) {
+      for (final file in files) {
+        expect(assets, contains('$_kFontDir/$file'));
+      }
+    }
   });
 
   test('the resolved family names are the package-qualified ones', () {

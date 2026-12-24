@@ -47,12 +47,13 @@ v3 gives Biz/Trades, salon, AODex and Eden Family one component library, so the 
 AODex's goldens do not load fonts from the pubspec. In AODex, `test/ui_eval/golden_harness.dart` `loadRealTypeface()` registers the TTFs with `FontLoader` under 'Plus Jakarta Sans' and 'PlusJakartaSansShell'. A package font resolves as `packages/eden_ui_flutter/PlusJakartaSansShell`, which has no loaded font in tests, so it would render as Ahem. Therefore:
 
 - Export the resolved family strings: `kEdenSansFamilyResolved` and `kEdenDisplayFamilyResolved`.
-- Ship a test helper, `loadEdenBrandFonts()`, from a `testing` export. It registers the 8 TTFs under the resolved names for the library's own tests and for new consumers.
+- Ship `loadEdenBrandFonts()` from the main `eden_ui.dart` export. It registers the 8 TTFs under the resolved names, for the library's own tests, for consumer tests, and for a v3 app before `runApp`.
+- **Fonts are opt-in (Mark, 12-24).** The TTFs are plain package assets, not a pubspec `fonts:` block. A `fonts:` block puts them in every consumer's FontManifest, and Flutter web fetches those before the first frame (about 460 KB), v3 or not. As assets, web fetches them only when an app calls the loader. Native installs still carry the files (about 451 KiB), because a package's assets are always bundled.
 - **AODex must NOT call it in step 3.** Its goldens are drawn with different Plus Jakarta Sans bytes (`test/ui_eval/fonts/`, which differ from `assets/fonts/theme/`), and it never registers Outfit. For zero diffs, AODex keeps `loadRealTypeface()` and adds `kEdenSansFamilyResolved` to its family list. Moving to the shipped bytes, or registering Outfit, is a separate re-baseline for Mark to see. (Corrected after the branch review on 12-23.)
 - The library's `brand-tokens/ao` golden pins the library's own rendering with the shipped bytes. It does not prove equality with AODex's goldens.
 - The library's own goldens load fonts through that helper, not through the pubspec.
 - Ship the OFL licenses next to the TTFs. `registerEdenBrandFontLicenses()` adds them to the licence page, opt-in, because AODex already lists both families itself.
-- On their first bump, AODex's `license_coverage_guard_test.dart` will need `packages/eden_ui_flutter/PlusJakartaSansShell` and `packages/eden_ui_flutter/OutfitBundled` added.
+- On their first bump, check AODex's `license_coverage_guard_test.dart`. It needed the two `packages/eden_ui_flutter/*` families only while they were in the FontManifest. With the opt-in fonts they are not, so the guard may need nothing.
 - Step 3 will need to update two AODex tests that pin the old asset paths: `shell_theme_test.dart` and `license_coverage_guard_test.dart`.
 
 ## Left to the builder

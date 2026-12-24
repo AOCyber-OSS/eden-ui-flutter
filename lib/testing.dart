@@ -19,4 +19,3 @@ library;
 export 'testing/expect_ui_sane.dart';
 export 'testing/semantics_geometry.dart'
     show SemanticsGeometryNode, globalRectOf, identifiedNodes, rectsOverlap;
-export 'testing/eden_brand_fonts.dart' show loadEdenBrandFonts;

@@ -86,7 +86,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
-import 'package:eden_ui_flutter/testing.dart' show loadEdenBrandFonts;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

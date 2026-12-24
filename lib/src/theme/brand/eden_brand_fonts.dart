@@ -1,10 +1,11 @@
 /// The two Eden UI v3 brand families, bundled in this package.
 ///
 /// Byte-identical to aodex 0cc3c472a `flutter/assets/fonts/theme/`, under
-/// AODex's family names (`bundled_fonts.dart`), so nothing has to be
-/// downloaded at run time. Read them as
+/// AODex's family names (`bundled_fonts.dart`), so nothing comes from a font
+/// CDN. They are opt-in plain assets: await `loadEdenBrandFonts()` before
+/// `runApp`, then read them as
 /// `TextStyle(fontFamily: kEdenSansFamily, package: kEdenFontPackage)`; the
-/// engine then asks for [kEdenSansFamilyResolved].
+/// engine asks for [kEdenSansFamilyResolved].
 library;
 
 /// The package the brand fonts are declared in.
