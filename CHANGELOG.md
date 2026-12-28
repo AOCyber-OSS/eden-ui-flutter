@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.4.0
+
+### Added: Eden UI v3 brand tokens (#76)
+
+Additive only. Nothing existing changes, and an app that doesn't use these sees no difference.
+
+- **`EdenBrandTokens`**, a `ThemeExtension` with neutrals, two accent families, and status colors for light and dark. It's built from a brand's primary and accent hexes (`EdenBrandColors`), with the AO gold defaults. Read it with `context.edenBrandTokens`.
+- **Contrast helpers:**
+  - `edenContrastRatio` gives the WCAG ratio between two colors.
+  - `edenPickOnColor` picks the text color to use on a fill, always at least 4.5:1.
+  - `edenEnsureTextContrast` and `edenEnsureNonTextContrast` step a brand color's lightness until it reaches 4.5:1 for text or 3:1 for marks.
+- **Opt-in brand fonts:** Plus Jakarta Sans (400–800) and Outfit (600–800), with their OFL licences.
+  - They ship as plain package assets, not a `fonts:` block, so a web app that doesn't use them downloads nothing. About 470 KB still goes into every native app binary.
+  - A v3 app awaits `loadEdenBrandFonts()` before `runApp`.
+  - Every app other than AODex also calls `registerEdenBrandFontLicenses()`.
+
 ## 2.3.1
 
 Same library code as 2.2.2, renumbered so it sorts above v2.3.0.
