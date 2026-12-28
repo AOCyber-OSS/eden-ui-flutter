@@ -31,6 +31,8 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  # Dev-only: sha256 pins for the bundled brand fonts (test/theme/brand).
+  crypto: ^3.0.8
   # DEV-ONLY, deliberately. Two apps (eden-biz, aodex) pin this library by
   # path/git; anything under `dependencies:` would enter THEIR production
   # resolve. custom_lint and the local `lints/` package are build-time design
@@ -43,3 +45,8 @@ flutter:
   uses-material-design: true
   assets:
     - lib/dev_app/_assets/trades_react_reference/
+    # Eden UI v3 brand fonts (TTFs + OFL licenses), byte-identical to aodex
+    # 0cc3c472a flutter/assets/fonts/theme/. Plain assets, NOT a `fonts:`
+    # block: they are opt-in, registered by loadEdenBrandFonts(), so an app
+    # not on v3 never downloads them on web before its first frame.
+    - lib/assets/fonts/theme/
