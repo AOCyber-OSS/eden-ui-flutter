@@ -143,4 +143,5 @@ jobs:
         if: steps.check_tag.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run oss-mirror.yml --repo "$GITHUB_REPOSITORY" --ref main
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh workflow run oss-mirror.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="v$VERSION"
