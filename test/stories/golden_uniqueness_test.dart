@@ -187,14 +187,43 @@ class AwaitingCIBaseline {
 /// Leaving an entry here after its PNG lands would be a permanent hole in the
 /// floor wearing a temporary label.
 // SIXTH window (eden-ui-flutter#80): the `status-label` stories (four
-// baselines) and the `scheduler-v3` stories (four more), added at the top of
-// the list below on the same terms as the fifth window.
+// baselines), the `scheduler-v3` stories (four more) and the `undo-row`
+// stories (four more), added at the top of the list below on the same terms
+// as the fifth window.
 //
 // FIFTH window (eden-ui-flutter#79): the three `phone-shell` stories, six
 // baselines. Registered locally because the goldens cannot be produced off
 // Linux, so the entries below name them until the update_goldens dispatch
 // commits the PNGs, and are deleted in that same commit.
 const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
+  AwaitingCIBaseline(
+    'undo-row_inline-390.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'undo-row/inline-390 story (light) -- the v3 inline Undo row at 390 on its changed row, between two untouched rows '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'undo-row_inline-390.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'undo-row/inline-390 story (dark) -- the v3 inline Undo row at 390 on its changed row, between two untouched rows '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'undo-row_inline-narrow.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'undo-row/inline-narrow story (light) -- the same board at 320 with a long label wrapping to two lines '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'undo-row_inline-narrow.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'undo-row/inline-narrow story (dark) -- the same board at 320 with a long label wrapping to two lines '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
   AwaitingCIBaseline(
     'scheduler-v3_day-wide.light.png',
     'awaiting the CI update_goldens dispatch for the new '
