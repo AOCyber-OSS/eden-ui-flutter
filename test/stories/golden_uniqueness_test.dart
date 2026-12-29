@@ -186,7 +186,54 @@ class AwaitingCIBaseline {
 ///
 /// Leaving an entry here after its PNG lands would be a permanent hole in the
 /// floor wearing a temporary label.
-const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[];
+// FIFTH window (eden-ui-flutter#79): the three `phone-shell` stories, six
+// baselines. Registered locally because the goldens cannot be produced off
+// Linux, so the entries below name them until the update_goldens dispatch
+// commits the PNGs, and are deleted in that same commit.
+const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
+  AwaitingCIBaseline(
+    'phone-shell_places-390.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'phone-shell/places-390 story (light) -- the full phone shell frame at 390: header over a Places sheet with every slot filled '
+        '(eden-ui-flutter#79). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'phone-shell_places-390.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'phone-shell/places-390 story (dark) -- the full phone shell frame at 390: header over a Places sheet with every slot filled '
+        '(eden-ui-flutter#79). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'phone-shell_places-360.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'phone-shell/places-360 story (light) -- the same full frame at 360, where the company name, three segments and the reason text are tightest '
+        '(eden-ui-flutter#79). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'phone-shell_places-360.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'phone-shell/places-360 story (dark) -- the same full frame at 360, where the company name, three segments and the reason text are tightest '
+        '(eden-ui-flutter#79). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'phone-shell_places-bare.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'phone-shell/places-bare story (light) -- the frame at 390 with NO optional slot (no company, segments, child or footer), the record that an absent slot takes no space '
+        '(eden-ui-flutter#79). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'phone-shell_places-bare.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'phone-shell/places-bare story (dark) -- the frame at 390 with NO optional slot (no company, segments, child or footer), the record that an absent slot takes no space '
+        '(eden-ui-flutter#79). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
 /// two files can be compared by one map lookup.
