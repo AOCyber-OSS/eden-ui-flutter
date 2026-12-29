@@ -189,96 +189,10 @@ class AwaitingCIBaseline {
 /// The fifth window (eden-ui-flutter#79, the three `phone-shell` stories)
 /// closed the same way: six baselines from the update_goldens dispatch, and
 /// their six entries deleted in that commit.
-// SIXTH window (eden-ui-flutter#80): the `status-label` stories (four
-// baselines), the `scheduler-v3` stories (four more) and the `undo-row`
-// stories (four more), added at the top of the list below on the same terms
-// as the fifth window.
-const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
-  AwaitingCIBaseline(
-    'undo-row_inline-390.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'undo-row/inline-390 story (light) -- the v3 inline Undo row at 390 on its changed row, between two untouched rows '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'undo-row_inline-390.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'undo-row/inline-390 story (dark) -- the v3 inline Undo row at 390 on its changed row, between two untouched rows '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'undo-row_inline-narrow.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'undo-row/inline-narrow story (light) -- the same board at 320 with a long label wrapping to two lines '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'undo-row_inline-narrow.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'undo-row/inline-narrow story (dark) -- the same board at 320 with a long label wrapping to two lines '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'scheduler-v3_day-wide.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'scheduler-v3/day-wide story (light) -- one tech morning on the v3 scheduler day view at 1024: lane-1, two derived lanes, an overlapping pair, a block on no lane, a 30 minute block and the now line '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'scheduler-v3_day-wide.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'scheduler-v3/day-wide story (dark) -- one tech morning on the v3 scheduler day view at 1024: lane-1, two derived lanes, an overlapping pair, a block on no lane, a 30 minute block and the now line '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'scheduler-v3_day-narrow.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'scheduler-v3/day-narrow story (light) -- the same day at 360 without the 30 minute block '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'scheduler-v3_day-narrow.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'scheduler-v3/day-narrow story (dark) -- the same day at 360 without the 30 minute block '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'status-label_tones-390.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'status-label/tones-390 story (light) -- the five v3 status tones at 390, each a dot plus caller-supplied words '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'status-label_tones-390.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'status-label/tones-390 story (dark) -- the five v3 status tones at 390, each a dot plus caller-supplied words '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'status-label_tones-narrow.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'status-label/tones-narrow story (light) -- the same board at 240 with long status words, where the status ellipsizes '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'status-label_tones-narrow.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'status-label/tones-narrow story (dark) -- the same board at 240 with long status words, where the status ellipsizes '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-];
+/// The sixth window (eden-ui-flutter#80: `status-label`, `scheduler-v3`
+/// and `undo-row`) closed the same way: twelve baselines from the
+/// update_goldens dispatch, and their twelve entries deleted in that commit.
+const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
 /// two files can be compared by one map lookup.
