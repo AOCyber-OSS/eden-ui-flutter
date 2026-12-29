@@ -8,6 +8,7 @@
 
 import 'story_registry.dart';
 import '../../src/theme/brand/eden_brand_tokens.stories.dart';
+import '../../src/widgets/eden_data_display/eden_appointment_detail.stories.dart';
 import '../../src/widgets/eden_data_display/eden_appointment_list.stories.dart';
 import '../../src/widgets/eden_data_display/eden_customer_list.stories.dart';
 import '../../src/widgets/eden_data_display/eden_proposal_card.stories.dart';
@@ -24,6 +25,9 @@ import '../../src/widgets/eden_phone_shell/eden_phone_shell.stories.dart';
 void registerGeneratedStories() {
   final registry = StoryRegistry.instance;
   for (final s in edenBrandTokensStories) {
+    registry.register(s);
+  }
+  for (final s in edenAppointmentDetailStories) {
     registry.register(s);
   }
   for (final s in edenAppointmentListStories) {

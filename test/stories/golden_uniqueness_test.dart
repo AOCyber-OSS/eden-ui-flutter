@@ -192,7 +192,81 @@ class AwaitingCIBaseline {
 /// The sixth window (eden-ui-flutter#80: `status-label`, `scheduler-v3`
 /// and `undo-row`) closed the same way: twelve baselines from the
 /// update_goldens dispatch, and their twelve entries deleted in that commit.
-const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[];
+///
+/// A SEVENTH window is OPEN, so this list is NOT empty right now
+/// (eden-ui-flutter#50, branch `feat/50-four-display-components`): the four
+/// data-display components `detail/appointment`, `detail/customer-history`,
+/// `list/availability-slots` and `summary/scheduling` registered their
+/// stories on a macOS workstation, where no golden can be blessed. It closes
+/// the way the third and fourth windows did, and the only correct way: ONE
+/// commit that lands those PNGs from the update_goldens dispatch AND deletes
+/// every entry below. Case "awaiting-4" fails the instant a named file exists.
+const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
+  AwaitingCIBaseline(
+    'detail-appointment_populated.light.png',
+    'eden-ui-flutter#50 `detail/appointment`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-appointment_populated.dark.png',
+    'eden-ui-flutter#50 `detail/appointment`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-appointment_read-only.light.png',
+    'eden-ui-flutter#50 `detail/appointment`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-appointment_read-only.dark.png',
+    'eden-ui-flutter#50 `detail/appointment`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-appointment_sparse.light.png',
+    'eden-ui-flutter#50 `detail/appointment`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-appointment_sparse.dark.png',
+    'eden-ui-flutter#50 `detail/appointment`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-appointment_narrow.light.png',
+    'eden-ui-flutter#50 `detail/appointment`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-appointment_narrow.dark.png',
+    'eden-ui-flutter#50 `detail/appointment`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
 /// two files can be compared by one map lookup.

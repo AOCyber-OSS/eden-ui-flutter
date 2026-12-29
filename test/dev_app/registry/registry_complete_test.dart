@@ -33,9 +33,16 @@ void main() {
   });
 
   test(
-      'registry has exactly 90 stories '
+      'registry has exactly 94 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 41 co-located)', () {
+      '+ 45 co-located)', () {
+    // 90 -> 94: eden-ui-flutter#50's `detail/appointment` adds four states.
+    // THREE come from fixture 07 (`populated`, `read-only` with the actions
+    // emptied, and `narrow` at 390 where the whole notes wrap and two controls
+    // share the width) and the fourth is synthetic and says so: fixture 07
+    // records ONE confirmed appointment with notes and both actions, so
+    // `sparse` is the corner it cannot reach (an unseen status, no notes, one
+    // granted control).
     // 88 -> 90: eden-ui-flutter#80's v3 inline Undo row adds two `undo-row`
     // stories, both co-located, each the moment after a change on a short
     // board: an untouched row, the changed row now showing the Undo row, and
@@ -91,7 +98,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(90));
+    expect(StoryRegistry.instance.all().length, equals(94));
   });
 
   test('all story ids are unique', () {
