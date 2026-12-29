@@ -22,7 +22,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../test_support/ui_oracle/wrap.dart';
 
-const ValueKey<String> _placesKey = ValueKey<String>('eden-phone-header-places');
+const ValueKey<String> _placesKey = ValueKey<String>(
+  'eden-phone-header-places',
+);
 
 Widget _header({
   String title = 'Vendors',
@@ -51,8 +53,9 @@ void main() {
     expect(find.text('12 chats in Acme'), findsOneWidget);
   });
 
-  testWidgets('case 2: no subtitle draws none and keeps the one-line height',
-      (tester) async {
+  testWidgets('case 2: no subtitle draws none and keeps the one-line height', (
+    tester,
+  ) async {
     await wrap(tester, _header(title: 'Vendors'), width: 390);
 
     expect(find.text('Vendors'), findsOneWidget);
@@ -65,35 +68,39 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(tester.getSize(find.byType(EdenPhoneHeader)).height,
-        kEdenPhoneHeaderHeight);
-  });
-
-  testWidgets('case 3: the Places button fires and carries its semantic label',
-      (tester) async {
-    final handle = tester.ensureSemantics();
-    var taps = 0;
-    await wrap(
-      tester,
-      _header(placesLabel: 'Open places', onPlaces: () => taps++),
-      width: 390,
-    );
-
-    final button = find.bySemanticsLabel('Open places');
-    expect(button, findsOneWidget);
     expect(
-      tester.getSemantics(button),
-      containsSemantics(
-        label: 'Open places',
-        isButton: true,
-        hasTapAction: true,
-      ),
+      tester.getSize(find.byType(EdenPhoneHeader)).height,
+      kEdenPhoneHeaderHeight,
     );
-
-    await tester.tap(button);
-    expect(taps, 1);
-    handle.dispose();
   });
+
+  testWidgets(
+    'case 3: the Places button fires and carries its semantic label',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      var taps = 0;
+      await wrap(
+        tester,
+        _header(placesLabel: 'Open places', onPlaces: () => taps++),
+        width: 390,
+      );
+
+      final button = find.bySemanticsLabel('Open places');
+      expect(button, findsOneWidget);
+      expect(
+        tester.getSemantics(button),
+        isSemantics(
+          label: 'Open places',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+
+      await tester.tap(button);
+      expect(taps, 1);
+      handle.dispose();
+    },
+  );
 
   testWidgets('case 4: the Places button is at least 44 x 44', (tester) async {
     await wrap(tester, _header(), width: 390);
@@ -103,8 +110,9 @@ void main() {
     expect(size.height, greaterThanOrEqualTo(44));
   });
 
-  testWidgets('case 5: trailing actions render after the title, in order',
-      (tester) async {
+  testWidgets('case 5: trailing actions render after the title, in order', (
+    tester,
+  ) async {
     await wrap(
       tester,
       _header(
@@ -125,22 +133,19 @@ void main() {
     expect(tester.getTopLeft(find.byKey(_placesKey)).dx, lessThan(title));
   });
 
-  testWidgets('case 6: 2.0 text scale at 360 wide does not overflow',
-      (tester) async {
+  testWidgets('case 6: 2.0 text scale at 360 wide does not overflow', (
+    tester,
+  ) async {
     await wrap(
       tester,
       Builder(
         builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: const TextScaler.linear(2.0),
-          ),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(2.0)),
           child: _header(
             title: 'A very long project name that cannot fit on one line',
             subtitle: 'An equally long place label under the title',
-            actions: const <Widget>[
-              Icon(Icons.search),
-              Icon(Icons.more_horiz),
-            ],
+            actions: const <Widget>[Icon(Icons.search), Icon(Icons.more_horiz)],
           ),
         ),
       ),
@@ -151,10 +156,19 @@ void main() {
     // binding holds until it is taken.
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(EdenPhoneHeader)).width, 360);
+    // Non-vacuous: an empty widget would also "not overflow". The text is
+    // really there, ellipsized to one line each, and the header grew to hold
+    // the larger type rather than clipping it.
+    expect(find.textContaining('A very long project name'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(EdenPhoneHeader)).height,
+      greaterThan(kEdenPhoneHeaderHeight),
+    );
   });
 
-  testWidgets('case 7: the dark theme draws with the dark tokens',
-      (tester) async {
+  testWidgets('case 7: the dark theme draws with the dark tokens', (
+    tester,
+  ) async {
     await wrap(
       tester,
       _header(subtitle: '12 chats'),
@@ -162,28 +176,36 @@ void main() {
       themeMode: ThemeMode.dark,
     );
 
-    final dark = EdenBrandTokens.aoDark;
+    const dark = EdenBrandTokens.aoDark;
     final surface = tester.widget<Material>(
-      find.descendant(
-        of: find.byType(EdenPhoneHeader),
-        matching: find.byType(Material),
-      ).first,
+      find
+          .descendant(
+            of: find.byType(EdenPhoneHeader),
+            matching: find.byType(Material),
+          )
+          .first,
     );
     expect(surface.color, dark.surface);
     expect(tester.widget<Text>(find.text('Vendors')).style!.color, dark.text);
     expect(
-        tester.widget<Text>(find.text('12 chats')).style!.color, dark.textMuted);
+      tester.widget<Text>(find.text('12 chats')).style!.color,
+      dark.textMuted,
+    );
   });
 
-  testWidgets('case 8: the text is Plus Jakarta Sans via the package path',
-      (tester) async {
+  testWidgets('case 8: the text is Plus Jakarta Sans via the package path', (
+    tester,
+  ) async {
     await wrap(tester, _header(subtitle: '12 chats'), width: 390);
 
     for (final text in <String>['Vendors', '12 chats']) {
-      expect(tester.widget<Text>(find.text(text)).style!.fontFamily,
-          kEdenSansFamilyResolved,
-          reason: '"$text" must name the brand family so a v3 app that '
-              'loaded the fonts draws it');
+      expect(
+        tester.widget<Text>(find.text(text)).style!.fontFamily,
+        kEdenSansFamilyResolved,
+        reason:
+            '"$text" must name the brand family so a v3 app that '
+            'loaded the fonts draws it',
+      );
     }
   });
 }
