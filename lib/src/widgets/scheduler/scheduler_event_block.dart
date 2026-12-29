@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
 import '../../tokens/spacing.dart';
+import '../eden_field_v3/eden_scheduler_v3_block.dart';
+import '../eden_field_v3/eden_scheduler_v3_style.dart';
 import 'scheduler_models.dart';
 import 'scheduler_time_math.dart';
 
@@ -35,6 +37,7 @@ class EdenSchedulerEventBlock extends StatefulWidget {
     this.onResize,
     this.draggable = true,
     this.resizable = true,
+    this.style,
   });
 
   /// Event to render.
@@ -69,6 +72,11 @@ class EdenSchedulerEventBlock extends StatefulWidget {
   /// When false, resize handles are not rendered.
   final bool resizable;
 
+  /// Opt in to the Eden UI v3 look (eden-ui-flutter#80): a lane-tint block
+  /// with a 4px edge. Null reads the ambient theme's [EdenSchedulerV3Style]
+  /// and, with none there either, draws the v2 block unchanged.
+  final EdenSchedulerV3Style? style;
+
   @override
   State<EdenSchedulerEventBlock> createState() =>
       _EdenSchedulerEventBlockState();
@@ -95,6 +103,18 @@ class _EdenSchedulerEventBlockState extends State<EdenSchedulerEventBlock> {
   }
 
   Widget _buildContent(BuildContext context) {
+    // Opt-in v3: an explicit style, else the theme's. Neither: the v2 block.
+    final v3 =
+        widget.style ?? Theme.of(context).extension<EdenSchedulerV3Style>();
+    if (v3 != null) {
+      return EdenSchedulerV3Block(
+        event: widget.event,
+        height: widget.height,
+        compact: widget.compact,
+        isButton: widget.onTap != null,
+        style: v3,
+      );
+    }
     final theme = Theme.of(context);
     final color = widget.event.color ?? theme.colorScheme.primary;
     final readinessBorderColor = _borderColorForReadiness(context);

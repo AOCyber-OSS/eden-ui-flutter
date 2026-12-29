@@ -95,6 +95,10 @@ custom_lint:
         # The v3 phone shell (eden-ui-flutter#79). New directory, gated from
         # its first commit, no legacy_exemptions owed.
         - lib/src/widgets/eden_phone_shell/**
+        # The v3 field parts (eden-ui-flutter#80). New directory, gated from
+        # its first commit, no legacy_exemptions owed. Its colours live in
+        # lib/src/theme/brand/eden_field_tokens.dart, outside the gate.
+        - lib/src/widgets/eden_field_v3/**
     - text_style_needs_family:
       enforced_paths:
         - lib/src/widgets/eden_layout/**
@@ -109,6 +113,10 @@ custom_lint:
         # The v3 phone shell (eden-ui-flutter#79). New directory, gated from
         # its first commit, no legacy_exemptions owed.
         - lib/src/widgets/eden_phone_shell/**
+        # The v3 field parts (eden-ui-flutter#80). New directory, gated from
+        # its first commit, no legacy_exemptions owed. Its colours live in
+        # lib/src/theme/brand/eden_field_tokens.dart, outside the gate.
+        - lib/src/widgets/eden_field_v3/**
       # LEGACY BASELINE, not an off switch. These two files carry 19
       # pre-existing text_style_needs_family findings between them (measured
       # 2026-09-22). Naming a TextStyle family changes rendered pixels under
@@ -133,6 +141,10 @@ custom_lint:
         # The v3 phone shell (eden-ui-flutter#79). New directory, gated from
         # its first commit, no legacy_exemptions owed.
         - lib/src/widgets/eden_phone_shell/**
+        # The v3 field parts (eden-ui-flutter#80). New directory, gated from
+        # its first commit, no legacy_exemptions owed. Its colours live in
+        # lib/src/theme/brand/eden_field_tokens.dart, outside the gate.
+        - lib/src/widgets/eden_field_v3/**
       # LEGACY BASELINE -- 13 pre-existing no_magic_spacing findings across
       # these two files (measured 2026-09-22). Same terms as above.
       legacy_exemptions:

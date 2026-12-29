@@ -189,6 +189,9 @@ class AwaitingCIBaseline {
 /// The fifth window (eden-ui-flutter#79, the three `phone-shell` stories)
 /// closed the same way: six baselines from the update_goldens dispatch, and
 /// their six entries deleted in that commit.
+/// The sixth window (eden-ui-flutter#80: `status-label`, `scheduler-v3`
+/// and `undo-row`) closed the same way: twelve baselines from the
+/// update_goldens dispatch, and their twelve entries deleted in that commit.
 const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
