@@ -87,6 +87,7 @@ class EdenPhoneHeader extends StatelessWidget {
                 child: InkWell(
                   onTap: onPlaces,
                   customBorder: const CircleBorder(),
+                  overlayColor: edenNeutralOverlay(t),
                   child: SizedBox.square(
                     key: const ValueKey<String>('eden-phone-header-places'),
                     dimension: kEdenPhoneMinTarget,

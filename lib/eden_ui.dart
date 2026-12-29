@@ -405,6 +405,7 @@ export 'src/theme/eden_profile_fonts.dart';
 export 'src/theme/eden_adaptive_theme.dart';
 export 'src/theme/brand/eden_brand_contrast.dart';
 export 'src/theme/brand/eden_brand_tokens.dart';
+export 'src/theme/brand/eden_brand_selection.dart';
 export 'src/theme/brand/eden_brand_fonts.dart';
 export 'src/theme/brand/eden_brand_font_loader.dart';
 export 'src/theme/brand/eden_brand_font_licenses.dart';

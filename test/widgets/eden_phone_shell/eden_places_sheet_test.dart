@@ -502,6 +502,28 @@ void main() {
       // A RenderFlex overflow is a FlutterError the binding holds.
       expect(tester.takeException(), isNull);
       expect(tester.getSize(find.byType(EdenPlacesSheet)).width, 360);
+      // Non-vacuous: an empty widget also "does not overflow". Every slot is
+      // really drawn, and the long labels wrapped rather than clipped.
+      for (final text in <String>[
+        'Acme Plumbing',
+        'Chats',
+        'Team files',
+        'Everything that was ever shared with me in Acme',
+        'Team settings and billing for the whole company',
+        'A drill-down level the app draws itself',
+        'Synced a long time ago, retrying shortly',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(
+        tester
+            .getSize(
+              find.text('Everything that was ever shared with me in Acme'),
+            )
+            .height,
+        greaterThan(16.5 * 2.0 * 1.3),
+        reason: 'two lines at 2.0 scale are taller than one',
+      );
     });
 
     testWidgets('case 15: the dark theme draws with the dark tokens', (

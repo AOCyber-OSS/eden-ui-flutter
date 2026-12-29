@@ -6,4 +6,5 @@
 // no user-facing text lives here.
 
 export 'eden_phone_header.dart';
+export 'eden_places_sheet.dart';
 export 'eden_phone_shell_style.dart';

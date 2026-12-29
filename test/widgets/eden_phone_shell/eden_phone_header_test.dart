@@ -89,11 +89,7 @@ void main() {
       expect(button, findsOneWidget);
       expect(
         tester.getSemantics(button),
-        isSemantics(
-          label: 'Open places',
-          isButton: true,
-          hasTapAction: true,
-        ),
+        isSemantics(label: 'Open places', isButton: true, hasTapAction: true),
       );
 
       await tester.tap(button);

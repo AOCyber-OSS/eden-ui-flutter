@@ -1,10 +1,12 @@
-/// The measurements, the neutral selection fill and the type the Eden UI v3
-/// phone shell shares (eden-ui-flutter#79).
+/// The measurements, the neutral overlay and the type the Eden UI v3 phone
+/// shell shares (eden-ui-flutter#79).
 ///
 /// Exported on purpose: the shell is a data-agnostic frame, and the app draws
 /// its own drill-down levels INSIDE `EdenPlacesSheet.child`. Those rows have
 /// to match the frame's rows to the pixel, so the numbers and the fill live
-/// here where the app can read them, not behind an underscore.
+/// here where the app can read them, not behind an underscore. The neutral
+/// selection fill, `edenNeutralSelectedFill`, sits with the brand tokens
+/// (`theme/brand/eden_brand_selection.dart`).
 ///
 /// Sources: AODex `features/shell/presentation/simplified/phone/` at the
 /// 2031 worktree (`kPhoneHeaderHeight`, `kPlacesMinRowHeight`,
@@ -32,14 +34,26 @@ const double kEdenPhoneHeaderHeight = 56;
 /// with the text, so a larger text scale never clips a label.
 const double kEdenPlacesRowHeight = 52;
 
-/// The fill of the SELECTED row, segment or nav entry: neutral, never gold.
+/// The space between two Places rows, so two adjacent fills never touch.
+const double kEdenPlacesRowGap = 2;
+
+/// The ink a pressed, hovered or focused phone control draws: [tokens]'s text
+/// colour at a low alpha, so it reads on light and dark and is never gold.
 ///
-/// [EdenBrandTokens.text] at 7% over [EdenBrandTokens.elevated], AODex's
-/// `hoverFill` exactly, so a surface that adopts this frame draws the same
-/// pixels it drew before. Gold is for the one main action; a current place
-/// is not an action.
-Color edenNeutralSelectedFill(EdenBrandTokens tokens) =>
-    Color.alphaBlend(tokens.text.withValues(alpha: 0.07), tokens.elevated);
+/// Material 3's default would take the theme's primary, which is AO gold: a
+/// gold flash on every tap of a row whose selected state is deliberately
+/// neutral.
+WidgetStateProperty<Color?> edenNeutralOverlay(EdenBrandTokens tokens) =>
+    WidgetStateProperty.resolveWith<Color?>((Set<WidgetState> states) {
+      if (states.contains(WidgetState.pressed)) {
+        return tokens.text.withValues(alpha: 0.10);
+      }
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.focused)) {
+        return tokens.text.withValues(alpha: 0.06);
+      }
+      return null;
+    });
 
 /// A shell text style in Plus Jakarta Sans, through the package path.
 ///
