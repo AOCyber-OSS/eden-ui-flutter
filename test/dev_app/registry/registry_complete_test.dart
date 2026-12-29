@@ -33,9 +33,12 @@ void main() {
   });
 
   test(
-      'registry has exactly 80 stories '
+      'registry has exactly 81 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 31 co-located)', () {
+      '+ 32 co-located)', () {
+    // 80 -> 81: Eden UI v3 step 2 adds `brand-tokens/ao`, the AO token table
+    // and bundled brand fonts in light and dark (68 -> 69 on main, merged in
+    // after the three eden-ui-flutter#50 components below).
     // 66 -> 67: eden-ui-flutter#58's third remediation adds
     // `desktop-layout/collapsed-badged-selection`. That story exists because
     // NOTHING rendered a collapsed rail — `_collapsed` is only ever
@@ -61,7 +64,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(80));
+    expect(StoryRegistry.instance.all().length, equals(81));
   });
 
   test('all story ids are unique', () {

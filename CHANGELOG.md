@@ -1,5 +1,54 @@
 # Changelog
 
+## 2.4.0
+
+### Added: Eden UI v3 brand tokens (#76)
+
+Additive only. Nothing existing changes, and an app that doesn't use these sees no difference.
+
+- **`EdenBrandTokens`**, a `ThemeExtension` with neutrals, two accent families, and status colors for light and dark. It's built from a brand's primary and accent hexes (`EdenBrandColors`), with the AO gold defaults. Read it with `context.edenBrandTokens`.
+- **Contrast helpers:**
+  - `edenContrastRatio` gives the WCAG ratio between two colors.
+  - `edenPickOnColor` picks the text color to use on a fill, always at least 4.5:1.
+  - `edenEnsureTextContrast` and `edenEnsureNonTextContrast` step a brand color's lightness until it reaches 4.5:1 for text or 3:1 for marks.
+- **Opt-in brand fonts:** Plus Jakarta Sans (400–800) and Outfit (600–800), with their OFL licences.
+  - They ship as plain package assets, not a `fonts:` block, so a web app that doesn't use them downloads nothing. About 470 KB still goes into every native app binary.
+  - A v3 app awaits `loadEdenBrandFonts()` before `runApp`.
+  - Every app other than AODex also calls `registerEdenBrandFontLicenses()`.
+
+## 2.3.1
+
+Same library code as 2.2.2, renumbered so it sorts above v2.3.0.
+
+Tag v2.3.0 was cut on 2026-10-09 while the pubspec still said 2.2.1. The next release took its
+number from the pubspec, so v2.2.2 (2026-12-22) is the **newer** code with the **lower** number: an
+app on v2.3.0 does not have the `EdenDataGrid` resize fixes below, and moving to v2.2.2 looks like a
+downgrade. Apps on v2.3.0 or older should move to v2.3.1. The Release workflow now refuses a pubspec
+version that is not above every existing release tag. It also starts the public mirror after tagging;
+v2.2.2 was never mirrored, so apps could not resolve it.
+
+## 2.2.2
+
+### Fixed — `EdenDataGrid` column drag-resize
+
+Found on eden-biz's Subscriptions table. All three were in how the grid derived column widths:
+
+- **A dragged flex column snapped back.** Flex widths were re-derived on every build and overwrote
+  the width the drag had just set, so a flex column could not be resized at all.
+- **Widening a fixed column pushed the right-most columns off screen.** The flex share was computed
+  from each fixed column's *declared* `width`, not its resized width, so the table grew wider than
+  the viewport and the row's action buttons slid past the visible edge.
+- **A flex column clamped to its `minWidth` overflowed.** It took its minimum without taking the room
+  back from the other flex columns, so callers had to over-size the grid to compensate.
+
+User-resized widths are now kept apart from the derived layout, keyed by column id, so they survive
+the grid's own rebuilds, a parent `setState`, a column being added and a viewport resize. Every
+non-flexing column counts at its actual width; a flex column below its minimum takes the minimum and
+the remaining flex columns re-share what is left. A user-resized flex column holds its width and the
+others flex around it. Only when the minimums themselves cannot fit does the content exceed the
+viewport, and the grid scrolls horizontally (as before). The pinned layout now also counts its 1 px
+divider. The public API is unchanged; sorting and row taps are unaffected by a resize drag.
+
 ## 2.2.1
 
 ### Fixed — "Null check operator used on a null value" from `SelectableRegion` on web

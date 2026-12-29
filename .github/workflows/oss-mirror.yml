@@ -1,0 +1,113 @@
+# .github/workflows/oss-mirror.yml: publish releases of this repository to its public copy in AOCyber-OSS.
+#
+# This repository (in AOCyberAI) is the source of truth and the public copy holds RELEASES ONLY (decided 2026-12-26).
+# Pushing a version tag (v1.2.3) publishes that tag, moves the public `main` forward to the tagged commit and copies the
+# GitHub release, if there is one. A push to `main` publishes nothing.
+#
+#   - go.aocyber.ai and git.aocyber.ai serve this repository from the public copy, so an app can only pin a RELEASED
+#     version. To let an app use a change, tag a release (a prerelease such as v1.2.3-rc.1 counts).
+#   - workflow_dispatch with `tag` publishes a release again, or one that was missed. A tag pushed by a workflow with
+#     GITHUB_TOKEN starts no other workflow, so such a workflow has to dispatch this one.
+#   - Nothing is forced or deleted, and a second run for the same tag changes nothing. A tag that is not on `main` (a fix
+#     to an older version) is published without moving the public `main`.
+#   - The guard below keeps the job from running inside the public copy: this file is published with everything else.
+#
+# This file is the same in every releases-only repository. It replaced the per-commit one rendered from
+# github-enterprise-migration (install-mirror-workflows.sh); do not reinstall that one here with --force-update.
+# The tokens stay in the step environment: the credential helper reads TOKEN when git calls it (never argv or the URL).
+name: oss-mirror
+
+on:
+  push:
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (v1.2.3)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oss-mirror-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository_owner == 'AOCyberAI'
+    runs-on: ubuntu-latest
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.OSS_MIRROR_WRITE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.OSS_MIRROR_WRITE_APP_PRIVATE_KEY }}
+          owner: ${{ vars.OSS_MIRROR_OWNER }}
+          repositories: ${{ github.event.repository.name }}
+      - uses: actions/checkout@v7
+        with:
+          # an explicit ref: with none, checkout rewrites the tag that triggered the run as a lightweight one
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: publish the release
+        shell: bash
+        env:
+          TOKEN: ${{ steps.app.outputs.token }}
+          SRC_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+          MIRROR_REPO: ${{ vars.OSS_MIRROR_OWNER }}/${{ github.event.repository.name }}
+          MIRROR_URL: ${{ github.server_url }}/${{ vars.OSS_MIRROR_OWNER }}/${{ github.event.repository.name }}.git
+          # a literal, not expanded here: git runs it as a shell function and its shell expands $1 and $TOKEN
+          HELPER: '!f() { test "$1" = get || exit 0; while IFS= read -r l && test -n "$l"; do :; done; echo username=x-access-token; echo "password=$TOKEN"; }; f'
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+          git config --local --replace-all credential.helper ''
+          git config --local --add credential.helper "$HELPER"
+
+          re='^v[0-9][A-Za-z0-9._+-]*$'
+          [[ $TAG =~ $re ]] || fail "[$TAG] is not a release tag"
+          commit=$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}") || fail "there is no tag $TAG here"
+          contains() { git merge-base --is-ancestor "$2" "$1" 2>/dev/null; }
+
+          listing=$(git ls-remote "$MIRROR_URL") || fail "cannot read the public copy"
+          at() { awk -v ref="$1" '$2 == ref { print $1 }' <<< "$listing"; }
+          public_main=$(at refs/heads/main)
+          public_tag=$(at "refs/tags/$TAG^{}")
+          [ -n "$public_tag" ] || public_tag=$(at "refs/tags/$TAG")
+
+          refs=()
+          if [ -z "$public_tag" ]; then
+            refs+=("refs/tags/$TAG:refs/tags/$TAG")
+          elif [ "$public_tag" != "$commit" ]; then
+            fail "$TAG names $commit here and $public_tag at the public copy; nothing was pushed"
+          fi
+          if ! contains refs/remotes/origin/main "$commit"; then
+            echo "$TAG is not on main: the public main stays where it is"
+          elif [ -z "$public_main" ] || { [ "$public_main" != "$commit" ] && contains "$commit" "$public_main"; }; then
+            refs+=("$commit:refs/heads/main")
+          elif ! contains "$public_main" "$commit"; then
+            fail "the public main ($public_main) is not an ancestor of $TAG; nothing was pushed"
+          fi
+          if [ "${#refs[@]}" -gt 0 ]; then
+            git push --atomic "$MIRROR_URL" "${refs[@]}"
+          else
+            echo "the public copy already has $TAG"
+          fi
+
+          # the GitHub release, when this repository has one for the tag and the public copy does not
+          api() { GH_TOKEN="$1" gh api "${@:2}"; }
+          if ! rel=$(api "$SRC_TOKEN" "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" 2> err.txt); then
+            grep -q 'HTTP 404' err.txt || fail "cannot read the $TAG release: $(cat err.txt)"
+            echo "there is no GitHub release for $TAG to copy"
+          elif api "$TOKEN" "repos/$MIRROR_REPO/releases/tags/$TAG" > /dev/null 2> err.txt; then
+            echo "the public release $TAG is already there"
+          else
+            grep -q 'HTTP 404' err.txt || fail "cannot read the public releases: $(cat err.txt)"
+            latest=$(api "$SRC_TOKEN" "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> /dev/null || true)
+            jq --arg latest "$latest" '{tag_name, name, body, prerelease, make_latest: (.tag_name == $latest | tostring)}' \
+              <<< "$rel" | api "$TOKEN" -X POST "repos/$MIRROR_REPO/releases" --input - --jq '"published " + .html_url'
+          fi
