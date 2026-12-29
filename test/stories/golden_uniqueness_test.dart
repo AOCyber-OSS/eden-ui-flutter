@@ -410,6 +410,70 @@ const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
     'on feat/50-four-display-components, landing the PNG and '
     'DELETING this entry in one commit.',
   ),
+  AwaitingCIBaseline(
+    'summary-scheduling_populated.light.png',
+    'eden-ui-flutter#50 `summary/scheduling`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'summary-scheduling_populated.dark.png',
+    'eden-ui-flutter#50 `summary/scheduling`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'summary-scheduling_read-only.light.png',
+    'eden-ui-flutter#50 `summary/scheduling`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'summary-scheduling_read-only.dark.png',
+    'eden-ui-flutter#50 `summary/scheduling`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'summary-scheduling_empty-book.light.png',
+    'eden-ui-flutter#50 `summary/scheduling`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'summary-scheduling_empty-book.dark.png',
+    'eden-ui-flutter#50 `summary/scheduling`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'summary-scheduling_narrow.light.png',
+    'eden-ui-flutter#50 `summary/scheduling`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'summary-scheduling_narrow.dark.png',
+    'eden-ui-flutter#50 `summary/scheduling`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
 ];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
