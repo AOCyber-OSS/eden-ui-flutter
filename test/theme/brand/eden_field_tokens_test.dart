@@ -22,11 +22,13 @@
 //   6. lane-1 is edge #4D7C0F on tint #EEF4E5, exactly, in light
 //   7. a lane with no hand-picked tint derives one: the lane colour at 10%
 //      over the light surface, 18% over the dark, and never the edge itself
-//   8. the page text reaches 4.5:1 on the tint of every lane in the Biz
-//      AA-safe truck set (plus lane-1), light and dark
+//   8. the page text reaches 4.5:1 on the tint of every lane in the lane
+//      palette (lane-1 plus the Biz AA-safe truck set), light and dark
 //   9. the now line is #DC2626 in light, moves in dark, and reaches 3:1 on
 //      the surface in both modes
 //  10. the no-lane edge is stone and moves in dark
+//  11. the lane palette starts at lane-1, holds eight distinct colours, and
+//      every one reaches 4.5:1 with white words on it
 library;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
@@ -132,19 +134,6 @@ void main() {
     });
   });
   group('lanes and the now line', () {
-    // The Biz AA-safe truck set (docs inv-calendar-style.md): the colours a
-    // lane takes in the field apps today.
-    const List<Color> aaSafe = <Color>[
-      Color(0xFF1D4ED8),
-      Color(0xFF047857),
-      Color(0xFFB45309),
-      Color(0xFF7C3AED),
-      Color(0xFFBE123C),
-      Color(0xFF0F766E),
-      Color(0xFF4D7C0F),
-      Color(0xFFA16207),
-    ];
-
     test('case 6: lane-1 is edge 4D7C0F on tint EEF4E5, exactly', () {
       expect(kEdenFieldLaneOne.edge, const Color(0xFF4D7C0F));
       expect(kEdenFieldLaneOne.tint, const Color(0xFFEEF4E5));
@@ -185,7 +174,7 @@ void main() {
     test('case 8: page text reaches 4.5:1 on every lane tint', () {
       for (final Brightness mode in Brightness.values) {
         final EdenBrandTokens t = mode == Brightness.dark ? _dark : _light;
-        for (final Color edge in <Color>[...aaSafe, kEdenFieldLaneOne.edge]) {
+        for (final Color edge in kEdenFieldLanePalette) {
           final Color tint = edenFieldLaneTint(
             edge,
             surface: t.surface,
@@ -228,5 +217,20 @@ void main() {
         isNot(edenFieldNoLaneEdge(Brightness.light)),
       );
     });
+
+    test(
+      'case 11: the palette starts at lane-1, eight colours, AA on white',
+      () {
+        expect(kEdenFieldLanePalette.first, kEdenFieldLaneOne.edge);
+        expect(kEdenFieldLanePalette.toSet().length, 8);
+        for (final Color c in kEdenFieldLanePalette) {
+          expect(
+            edenContrastRatio(const Color(0xFFFFFFFF), c),
+            greaterThanOrEqualTo(4.5),
+            reason: edenBrandHex(c),
+          );
+        }
+      },
+    );
   });
 }

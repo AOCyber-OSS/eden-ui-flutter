@@ -2,9 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../theme/brand/eden_brand_tokens.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
 import '../../tokens/spacing.dart';
+import '../eden_field_v3/eden_scheduler_v3_block.dart';
+import '../eden_field_v3/eden_scheduler_v3_style.dart';
+import '../eden_phone_shell/eden_phone_shell_style.dart' show edenPhoneText;
 import '../eden_scheduler.dart';
 
 // ---------------------------------------------------------------------------
@@ -262,6 +266,15 @@ class HourLabelColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opt-in v3 (eden-ui-flutter#80): the gutter reads as muted page text in
+    // v3 type. The v2 gutter is neutral-400, 2.44:1 on the page.
+    final v3 = Theme.of(context).extension<EdenSchedulerV3Style>() != null;
+    final labelStyle = v3
+        ? edenPhoneText(11, FontWeight.w500, context.edenBrandTokens.textMuted)
+        : TextStyle(
+            fontSize: 11,
+            color: isDark ? EdenColors.neutral[500]! : EdenColors.neutral[400]!,
+          );
     return SizedBox(
       width: width,
       height: config.totalHeight,
@@ -276,12 +289,7 @@ class HourLabelColumn extends StatelessWidget {
             child: Text(
               label,
               textAlign: TextAlign.right,
-              style: TextStyle(
-                fontSize: 11,
-                color: isDark
-                    ? EdenColors.neutral[500]!
-                    : EdenColors.neutral[400]!,
-              ),
+              style: labelStyle,
             ),
           );
         }),
@@ -373,7 +381,7 @@ class TimeColumn extends StatelessWidget {
                 // Event blocks
                 ..._buildEventBlocks(columns, columnWidth),
                 // Now indicator
-                if (showNowLine) _buildNowIndicator(),
+                if (showNowLine) _buildNowIndicator(context),
               ],
             );
           },
@@ -461,13 +469,24 @@ class TimeColumn extends StatelessWidget {
     return hours.clamp(0.0, config.hourCount.toDouble()) * config.slotHeight;
   }
 
-  Widget _buildNowIndicator() {
+  Widget _buildNowIndicator(BuildContext context) {
     final now = clock?.call() ?? DateTime.now();
     if (now.hour < config.effectiveStartHour ||
         now.hour >= config.effectiveEndHour) {
       return const SizedBox.shrink();
     }
     final top = _timeToOffset(now);
+
+    // Opt-in v3 (eden-ui-flutter#80): same geometry, the v3 board's red. A
+    // theme without the extension falls through to the v2 line below.
+    if (Theme.of(context).extension<EdenSchedulerV3Style>() != null) {
+      return Positioned(
+        top: top - 5,
+        left: 0,
+        right: 0,
+        child: const EdenSchedulerV3NowLine(),
+      );
+    }
 
     return Positioned(
       top: top - 5,
@@ -516,6 +535,19 @@ class EventBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opt-in v3 (eden-ui-flutter#80): a theme that carries the extension gets
+    // the lane-tint block. One without it falls through, unchanged.
+    final v3 = Theme.of(context).extension<EdenSchedulerV3Style>();
+    if (v3 != null) {
+      return EdenSchedulerV3Block(
+        event: event,
+        height: height,
+        compact: compact,
+        onTap: onTap,
+        style: v3,
+      );
+    }
+
     final color = event.color ?? theme.colorScheme.primary;
     final bgColor = isDark ? color.withAlpha(50) : color.withAlpha(30);
     final textColor = color;

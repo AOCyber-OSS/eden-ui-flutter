@@ -8,3 +8,5 @@
 
 export 'eden_field_v3_style.dart';
 export 'eden_status_label.dart';
+export 'eden_scheduler_v3_block.dart';
+export 'eden_scheduler_v3_style.dart';

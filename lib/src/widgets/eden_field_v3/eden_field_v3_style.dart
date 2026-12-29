@@ -15,3 +15,13 @@ const double kEdenStatusDotGap = 6;
 
 /// The status words' size.
 const double kEdenStatusTextSize = 13;
+
+/// The width of a scheduler block's lane edge.
+const double kEdenLaneEdgeWidth = 4;
+
+/// The now line's dot diameter, the same as the v2 line's so the grid does
+/// not move.
+const double kEdenNowDotSize = 10;
+
+/// The now line's rule height, the same as the v2 line's.
+const double kEdenNowRuleHeight = 2;

@@ -1,5 +1,6 @@
-/// The Eden UI v3 FIELD tokens: the status tones of the schedule, dispatch and
-/// crew boards (eden-ui-flutter#80).
+/// The Eden UI v3 FIELD tokens: the status tones, the scheduler lane tints and
+/// the now line of the schedule, dispatch and crew boards
+/// (eden-ui-flutter#80).
 ///
 /// Its own file beside `eden_brand_tokens.dart`, not a field on it: that file
 /// is a verbatim port of AODex's `BrandTokens` and is kept in step with it,
@@ -121,3 +122,107 @@ EdenFieldStatusColors edenFieldStatusColors(
   EdenFieldStatus status,
   Brightness mode,
 ) => (mode == Brightness.dark ? _dark : _light)[status]!;
+
+/// A scheduler lane: the colour of its left edge and the tint behind its
+/// blocks.
+///
+/// A block is a tinted card with a 4px edge in the lane colour, the v3
+/// schedule board's look. The lane colour is the CALLER's: in the field apps
+/// a lane (a truck, a stylist, a room) is served with its own colour, so the
+/// library never owns the lane set. A lane listed here carries a hand-picked
+/// tint; any other colour derives one ([edenFieldLaneTint]).
+@immutable
+class EdenFieldLane {
+  const EdenFieldLane({required this.edge, required this.tint, this.tintDark});
+
+  /// The lane colour: the block's left edge.
+  final Color edge;
+
+  /// The block's fill in light mode.
+  final Color tint;
+
+  /// The block's fill in dark mode. Null derives it over the dark surface,
+  /// because the boards have no dark pair for a lane yet.
+  final Color? tintDark;
+
+  @override
+  bool operator ==(Object other) =>
+      other is EdenFieldLane &&
+      other.edge == edge &&
+      other.tint == tint &&
+      other.tintDark == tintDark;
+
+  @override
+  int get hashCode => Object.hash(edge, tint, tintDark);
+}
+
+/// Lane-1 of the v3 schedule board: green #4D7C0F on #EEF4E5. The one lane
+/// whose pair the issue names; no board value for a dark tint exists yet, so
+/// dark derives.
+const EdenFieldLane kEdenFieldLaneOne = EdenFieldLane(
+  edge: Color(0xFF4D7C0F),
+  tint: Color(0xFFEEF4E5),
+);
+
+/// The lanes with a hand-picked tint. Every other colour derives its tint.
+const List<EdenFieldLane> kEdenFieldLanes = <EdenFieldLane>[kEdenFieldLaneOne];
+
+/// Eight lane colours for an app that is served none: lane-1 first, then the
+/// AA-safe truck set of the Biz boards (`inv-calendar-style.md`), each 4.9 to
+/// 6.7:1 with white words on it. An app that has a colour per lane (a truck, a
+/// stylist, a room) passes THAT as the event colour; this is only for the app
+/// that has an index, `kEdenFieldLanePalette[i % kEdenFieldLanePalette.length]`.
+/// The order past lane-1 is this library's, not a board's.
+const List<Color> kEdenFieldLanePalette = <Color>[
+  Color(0xFF4D7C0F),
+  Color(0xFF1D4ED8),
+  Color(0xFFB45309),
+  Color(0xFF047857),
+  Color(0xFF7C3AED),
+  Color(0xFFBE123C),
+  Color(0xFF0F766E),
+  Color(0xFFA16207),
+];
+
+/// The share of the lane colour in a DERIVED tint: close to lane-1's
+/// hand-picked #EEF4E5 (about 9.5% of #4D7C0F over white) in light, and
+/// stronger in dark, where the same share vanishes into the page.
+const double _kLaneTintLight = 0.10;
+const double _kLaneTintDark = 0.18;
+
+/// The fill behind a block on the lane coloured [edge].
+///
+/// A lane in [lanes] with a tint for [mode] returns that tint, as is. Any
+/// other colour is [edge] at 10% (light) or 18% (dark) over [surface], so a
+/// lane the board never named still reads as a tint of itself and the page
+/// text stays above 4.5:1 on it (`eden_field_tokens_test.dart` case 8 pins
+/// that for the Biz AA-safe truck set).
+Color edenFieldLaneTint(
+  Color edge, {
+  required Color surface,
+  required Brightness mode,
+  List<EdenFieldLane> lanes = kEdenFieldLanes,
+}) {
+  final bool dark = mode == Brightness.dark;
+  for (final EdenFieldLane lane in lanes) {
+    if (lane.edge != edge) continue;
+    final Color? picked = dark ? lane.tintDark : lane.tint;
+    if (picked != null) return picked;
+    break;
+  }
+  return Color.alphaBlend(
+    edge.withValues(alpha: dark ? _kLaneTintDark : _kLaneTintLight),
+    surface,
+  );
+}
+
+/// The now line: #DC2626, the v3 board's red, in light; the dark red the
+/// brand tokens use for error text in dark. At least 3:1 on the surface.
+Color edenFieldNowLine(Brightness mode) =>
+    mode == Brightness.dark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
+
+/// The edge of a block that is on no lane: stone, the unassigned lane's
+/// colour on the Biz boards. Never the theme primary, which is AO gold and
+/// would read as a lane.
+Color edenFieldNoLaneEdge(Brightness mode) =>
+    mode == Brightness.dark ? const Color(0xFFA8A29E) : const Color(0xFF78716C);

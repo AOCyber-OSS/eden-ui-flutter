@@ -37,6 +37,9 @@
 //  12. at 360 and at 1024 wide the day view lays out with no overflow
 //  13. the standalone EdenSchedulerEventBlock takes a `style` of its own,
 //      and without one it is unchanged
+//  14. the hour gutter is v3 too: muted page text in v3 type, 4.5:1 on the
+//      page (the v2 gutter is neutral-400 at 2.44:1, which the story oracle
+//      caught), and unchanged without the extension
 //
 // NO USER-FACING STRING LIVES IN THE v3 BLOCK: titles are the event's, the
 // clock comes from MaterialLocalizations.
@@ -44,6 +47,7 @@ library;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final DateTime _day = DateTime(2026, 5, 16);
@@ -152,7 +156,7 @@ void main() {
       await _pump(tester, _dayView(<EdenSchedulerEvent>[_lane1]), v3: false);
 
       expect(_v3Block('lane1'), findsNothing);
-      expect(find.byKey(EdenSchedulerV3NowLine.key), findsNothing);
+      expect(find.byKey(EdenSchedulerV3NowLine.nowKey), findsNothing);
       // The v2 edge: 3px, in the event colour, left only.
       expect(_v2Block(), findsOneWidget);
       final Border border = _decorationOf(tester, _v2Block()).border! as Border;
@@ -162,6 +166,7 @@ void main() {
       // Two widgets paint it: the 10px dot and the 2px line.
       final Finder v2Now = find.byWidgetPredicate((Widget w) {
         if (w is! Container) return false;
+        if (w.color == EdenColors.error) return true;
         final Decoration? d = w.decoration;
         return d is BoxDecoration && d.color == EdenColors.error;
       });
@@ -286,14 +291,14 @@ void main() {
 
       await tester.tap(find.text('Replace water heater'));
       expect(taps, <EdenSchedulerEvent>[_lane1]);
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Replace water heater')),
-        matchesSemantics(
-          label: 'Replace water heater',
-          isButton: true,
-          hasTapAction: true,
-        ),
+      // The node reads the title first, then the time it is booked for.
+      final SemanticsNode node = tester.getSemantics(
+        find.bySemanticsLabel(RegExp(r'^Replace water heater')),
       );
+      expect(node.label, startsWith('Replace water heater'));
+      final SemanticsData data = node.getSemanticsData();
+      expect(data.flagsCollection.isButton, isTrue);
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
       handle.dispose();
     });
   });
@@ -306,7 +311,7 @@ void main() {
         v3: true,
       );
 
-      expect(find.byKey(EdenSchedulerV3NowLine.key), findsOneWidget);
+      expect(find.byKey(EdenSchedulerV3NowLine.nowKey), findsOneWidget);
       expect(
         tester.getSize(find.byKey(EdenSchedulerV3NowLine.dotKey)),
         const Size(10, 10),
@@ -339,27 +344,35 @@ void main() {
       expect(find.text('Quick check'), findsOneWidget);
     });
 
-    testWidgets('case 11: the week view picks the style up', (tester) async {
-      Widget week() => EdenSchedulerWeekView(
-        focusedDate: _day,
-        mode: EdenSchedulerWeekMode.week,
-        events: <EdenSchedulerEvent>[
-          EdenSchedulerEvent(
-            id: 'wk',
-            title: 'Rough-in',
-            start: DateTime(2026, 5, 16, 9),
-            end: DateTime(2026, 5, 16, 11),
-            color: const Color(0xFF4D7C0F),
-          ),
-        ],
-        clock: _clockAt(12, 0),
-      );
+    // Two fresh trees, not one re-pumped: MaterialApp animates a theme change,
+    // so a second pumpWidget would still be holding the first theme.
+    Widget week() => EdenSchedulerWeekView(
+      focusedDate: _day,
+      mode: EdenSchedulerWeekMode.week,
+      events: <EdenSchedulerEvent>[
+        EdenSchedulerEvent(
+          id: 'wk',
+          title: 'Rough-in',
+          start: DateTime(2026, 5, 16, 9),
+          end: DateTime(2026, 5, 16, 11),
+          color: const Color(0xFF4D7C0F),
+        ),
+      ],
+      clock: _clockAt(12, 0),
+    );
 
+    testWidgets('case 11: the week view without the style is v2', (
+      tester,
+    ) async {
       await _pump(tester, week(), v3: false, width: 900);
+
       expect(_v3Block('wk'), findsNothing);
       expect(find.text('Rough-in'), findsOneWidget);
+    });
 
+    testWidgets('case 11: the week view picks the style up', (tester) async {
       await _pump(tester, week(), v3: true, width: 900);
+
       expect(_v3Block('wk'), findsOneWidget);
       expect(
         _decorationOf(tester, _v3Block('wk')).color,
@@ -416,5 +429,40 @@ void main() {
         const Color(0xFFEEF4E5),
       );
     });
+
+    testWidgets('case 14: the hour gutter without the style is v2', (
+      tester,
+    ) async {
+      await _pump(tester, _dayView(<EdenSchedulerEvent>[]), v3: false);
+
+      final TextStyle label = tester.widget<Text>(find.text('8 AM')).style!;
+      expect(label.color, EdenColors.neutral[400]);
+      expect(label.fontSize, 11);
+      expect(label.fontFamily, isNot(kEdenSansFamilyResolved));
+    });
+
+    for (final Brightness mode in Brightness.values) {
+      testWidgets('case 14: the hour gutter is v3 in ${mode.name}', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          _dayView(<EdenSchedulerEvent>[]),
+          v3: true,
+          mode: mode,
+        );
+
+        final EdenBrandTokens t = mode == Brightness.dark
+            ? EdenBrandTokens.aoDark
+            : EdenBrandTokens.aoLight;
+        final TextStyle label = tester.widget<Text>(find.text('8 AM')).style!;
+        expect(label.color, t.textMuted);
+        expect(label.fontFamily, kEdenSansFamilyResolved);
+        expect(
+          edenContrastRatio(label.color!, t.bg),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+    }
   });
 }
