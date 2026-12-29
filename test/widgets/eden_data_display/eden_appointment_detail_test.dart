@@ -30,6 +30,8 @@
 //  12. targets: each button is exactly 48 tall
 //  13. a 320 wide, 2.0 text scale card with notes and both buttons does not
 //      overflow; an unbounded height (a transcript) does not throw
+//  14. in a SHORT bounded slot the card scrolls instead of overflowing, so
+//      notes of any length leave the controls reachable
 //
 // THE FIXTURE IS THE SOURCE. Row data is transcribed from eden-biz
 // `go/internal/agentintent/testdata/07-get_appointment-detail.json` and its
@@ -482,5 +484,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Fri 11 Jan'), findsOneWidget);
+  });
+
+  testWidgets('case 14: a short bounded slot scrolls, nothing is cut off', (
+    tester,
+  ) async {
+    // SYNTHETIC. Notes are tenant-authored text of unknown length, so the card
+    // is handed far more than a 200px slot can show. In a column that is a
+    // `RenderFlex overflowed` in debug and a silent clip in release: the part
+    // of the notes, and the controls under them, that the reader cannot see.
+    final String long = List<String>.filled(
+      60,
+      'Gate code 1234 and the dog is friendly.',
+    ).join(' ');
+    final List<String> fired = <String>[];
+    await wrap(
+      tester,
+      SizedBox(
+        height: 200,
+        child: EdenAppointmentDetail(
+          data: _with(notes: long),
+          labels: _kEnglish,
+          actions: _kBothGranted,
+          onAction: (EdenIntentAction a, _) => fired.add(a.id),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+
+    // The last control is REACHABLE: scrolling brings it into view and it
+    // takes a tap.
+    await tester.scrollUntilVisible(
+      find.byKey(_cancelKey),
+      200,
+      scrollable: find.byType(Scrollable),
+    );
+    await tester.tap(find.byKey(_cancelKey));
+    expect(fired, <String>['cancel']);
+    expect(tester.takeException(), isNull);
   });
 }

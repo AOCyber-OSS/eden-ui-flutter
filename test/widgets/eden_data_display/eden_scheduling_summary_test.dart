@@ -23,6 +23,8 @@
 //  11. layout: five across on a wide surface, two columns on a phone
 //  12. 320 wide at 2.0 text scale, a very large figure, and an unbounded
 //      height do not overflow
+//  13. in a SHORT bounded slot the summary scrolls instead of overflowing,
+//      and every tile stays reachable
 //
 // THE FIXTURE IS THE SOURCE. Every figure is transcribed from eden-biz
 // `go/internal/agentintent/testdata/10-get_scheduling_summary-summary.json`.
@@ -457,6 +459,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Total'), findsOneWidget);
+  });
+
+  testWidgets('case 13: a short bounded slot scrolls, nothing is cut off', (
+    tester,
+  ) async {
+    final List<String> fired = <String>[];
+    await wrap(
+      tester,
+      SizedBox(
+        height: 120,
+        child: EdenSchedulingSummary(
+          data: _kFixture10,
+          labels: _kEnglish,
+          currencyCode: 'USD',
+          actions: _kViewUpcomingGranted,
+          onAction: (EdenIntentAction a) => fired.add(a.id),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+
+    // The LAST tile is reachable: scrolling brings the revenue into view.
+    await tester.scrollUntilVisible(
+      _tile('revenue'),
+      100,
+      scrollable: find.byType(Scrollable),
+    );
+    expect(find.text('USD 50.00'), findsOneWidget);
+    await tester.tap(_tile('upcoming'));
+    expect(fired, <String>['view_upcoming']);
+    expect(tester.takeException(), isNull);
   });
 }
 
