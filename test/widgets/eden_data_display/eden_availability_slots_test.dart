@@ -300,7 +300,7 @@ void main() {
       onAction: (_, __) {},
       selectedStartAt: DateTime.utc(2030, 1, 7, 12, 0),
     );
-    final EdenBrandTokens t = EdenBrandTokens.aoLight;
+    const EdenBrandTokens t = EdenBrandTokens.aoLight;
     for (int i = 0; i < 14; i++) {
       expect(
         tester.widget<Material>(_slotKey(i)).color,

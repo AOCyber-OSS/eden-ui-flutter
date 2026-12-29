@@ -11,6 +11,7 @@
 export 'agent_intent_data.dart';
 export 'eden_appointment_detail.dart';
 export 'eden_appointment_list.dart';
+export 'eden_availability_slots.dart';
 export 'eden_customer_history.dart';
 export 'eden_customer_list.dart';
 export 'eden_proposal_card.dart';
@@ -22,6 +23,7 @@ export 'eden_service_list.dart';
 // reference them.
 import 'eden_appointment_detail.dart';
 import 'eden_appointment_list.dart';
+import 'eden_availability_slots.dart';
 import 'eden_customer_history.dart';
 import 'eden_customer_list.dart';
 import 'eden_proposal_card.dart';
@@ -41,12 +43,11 @@ import 'eden_service_list.dart';
 /// `component_id` was an UNDETECTABLE condition; this list is what makes it
 /// a detectable one.
 ///
-/// SEVEN ENTRIES, AND THE COUNT IS THE POINT. Three of eden-biz's ten ids
-/// still have no renderer here — `list/availability-slots`,
-/// `summary/pipeline`, `summary/scheduling`. An honest list of seven plus a
-/// working refusal path beats a hand-maintained list of ten, three of which
-/// would be lies. [EdenRefusal] is the declared destination for an id that
-/// is not here.
+/// EIGHT ENTRIES, AND THE COUNT IS THE POINT. Two of eden-biz's ten ids still
+/// have no renderer here — `summary/pipeline` and `summary/scheduling`. An
+/// honest list of eight plus a working refusal path beats a hand-maintained
+/// list of ten, two of which would be lies. [EdenRefusal] is the declared
+/// destination for an id that is not here.
 ///
 /// DIRECTION OF THE DEPENDENCY: this declares what eden-ui CAN RENDER, and
 /// eden-biz checks its fixtures against it. The reverse — hard-coding
@@ -66,4 +67,5 @@ const List<(String, Type)> kDataDisplayComponents = <(String, Type)>[
   (EdenProposalCard.componentId, EdenProposalCard),
   (EdenAppointmentDetail.componentId, EdenAppointmentDetail),
   (EdenCustomerHistory.componentId, EdenCustomerHistory),
+  (EdenAvailabilitySlots.componentId, EdenAvailabilitySlots),
 ];

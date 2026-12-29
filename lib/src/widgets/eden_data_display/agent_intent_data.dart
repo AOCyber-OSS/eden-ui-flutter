@@ -29,6 +29,11 @@
 //                                                  a `recent` row is from the
 //                                                  tool's `OutputSchema`, not a
 //                                                  recording
+//   09-find_availability-populated.json           `date`, `timezone: "UTC"` and
+//                                                  FOURTEEN half-hour `slots`:
+//                                                  09:00-12:00 and 13:00-17:00,
+//                                                  with nothing sent for the
+//                                                  hour between
 //   14-get_customer_history-wrong-tenant-refusal.json
 //                                                  `is_error: true`,
 //                                                  `text: "get_customer_history:
@@ -655,4 +660,78 @@ class EdenCustomerHistoryData {
   /// Wire key: `recent_truncated` — "Older activity omitted." `omitempty`;
   /// no recording carries it, so it defaults to false.
   final bool recentTruncated;
+}
+
+// ---------------------------------------------------------------------------
+// list/availability-slots
+// ---------------------------------------------------------------------------
+
+/// The action id a `list/availability-slots` payload uses to grant booking.
+///
+/// FIXTURE: `intent.actions[0].id` in eden-biz testdata 09 — `book`, bound to
+/// `tool_id: book_appointment`. The id is matched; the tool id is handed back
+/// and never interpreted.
+const String kEdenAvailabilityBookActionId = 'book';
+
+/// One bookable slot of a `list/availability-slots` payload.
+///
+/// FIXTURE: an element of `intent.data.slots` in eden-biz testdata 09, two
+/// keys each, transcribed.
+@immutable
+class EdenAvailabilitySlot {
+  const EdenAvailabilitySlot({required this.startAt, required this.endAt});
+
+  /// Wire key: `start_at`, an RFC3339 instant. Same timezone rule as
+  /// [EdenAppointmentSummary.startsAt]: the renderer reads the calendar
+  /// fields it is handed and never calls `toLocal()`. Hand it the time in the
+  /// payload's own `timezone`.
+  final DateTime startAt;
+
+  /// Wire key: `end_at`. Same timezone rule as [startAt].
+  final DateTime endAt;
+
+  @override
+  bool operator ==(Object other) =>
+      other is EdenAvailabilitySlot &&
+      other.startAt == startAt &&
+      other.endAt == endAt;
+
+  @override
+  int get hashCode => Object.hash(startAt, endAt);
+
+  @override
+  String toString() => 'EdenAvailabilitySlot($startAt -> $endAt)';
+}
+
+/// The `intent.data` of a `list/availability-slots` payload.
+///
+/// FIXTURE: eden-biz testdata 09 (`find_availability`, for `2030-01-07`).
+/// All three keys are REQUIRED by the tool's `OutputSchema`.
+///
+/// `date` and `timezone` are ECHOED BACK on purpose: the Go source says "an
+/// empty `slots` with no context is useless to a model deciding what to ask
+/// next". They are carried here for the same reason, and drawn either way.
+@immutable
+class EdenAvailabilitySlotsData {
+  const EdenAvailabilitySlotsData({
+    required this.date,
+    required this.timezone,
+    required this.slots,
+  });
+
+  /// Wire key: `date` — "The day these slots are for, echoed back." A
+  /// `YYYY-MM-DD` string on the wire; only the calendar fields of this
+  /// [DateTime] are read.
+  final DateTime date;
+
+  /// Wire key: `timezone` — "The timezone the times are expressed in", an
+  /// IANA name (`UTC` in the recording; the tool defaults to it). Drawn as
+  /// sent, never interpreted.
+  final String timezone;
+
+  /// Wire key: `slots` — "Bookable slots, earliest first. Empty means no
+  /// availability that day." An empty LIST is the tool saying so, with the
+  /// key present. Fixture 09 has fourteen, with a one-hour gap at lunch that
+  /// is the tool's statement and not a defect.
+  final List<EdenAvailabilitySlot> slots;
 }
