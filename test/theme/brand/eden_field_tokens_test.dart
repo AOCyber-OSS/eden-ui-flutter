@@ -17,6 +17,16 @@
 // The DARK values are PROVISIONAL: the v3 brand-tokens design holds dark
 // status colours until Mark's mockup review is done, so cases 3 and 5 pin
 // the contrast and the difference, never the hex.
+//
+//   lanes and the now line (the scheduler, scope 2)
+//   6. lane-1 is edge #4D7C0F on tint #EEF4E5, exactly, in light
+//   7. a lane with no hand-picked tint derives one: the lane colour at 10%
+//      over the light surface, 18% over the dark, and never the edge itself
+//   8. the page text reaches 4.5:1 on the tint of every lane in the Biz
+//      AA-safe truck set (plus lane-1), light and dark
+//   9. the now line is #DC2626 in light, moves in dark, and reaches 3:1 on
+//      the surface in both modes
+//  10. the no-lane edge is stone and moves in dark
 library;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
@@ -119,6 +129,104 @@ void main() {
         expect(d.ink, isNot(l.ink), reason: '${s.name} ink');
         expect(d.dot, isNot(l.dot), reason: '${s.name} dot');
       }
+    });
+  });
+  group('lanes and the now line', () {
+    // The Biz AA-safe truck set (docs inv-calendar-style.md): the colours a
+    // lane takes in the field apps today.
+    const List<Color> aaSafe = <Color>[
+      Color(0xFF1D4ED8),
+      Color(0xFF047857),
+      Color(0xFFB45309),
+      Color(0xFF7C3AED),
+      Color(0xFFBE123C),
+      Color(0xFF0F766E),
+      Color(0xFF4D7C0F),
+      Color(0xFFA16207),
+    ];
+
+    test('case 6: lane-1 is edge 4D7C0F on tint EEF4E5, exactly', () {
+      expect(kEdenFieldLaneOne.edge, const Color(0xFF4D7C0F));
+      expect(kEdenFieldLaneOne.tint, const Color(0xFFEEF4E5));
+      expect(
+        edenFieldLaneTint(
+          const Color(0xFF4D7C0F),
+          surface: _light.surface,
+          mode: Brightness.light,
+        ),
+        const Color(0xFFEEF4E5),
+      );
+    });
+
+    test('case 7: an unknown lane derives its tint, never the edge', () {
+      const Color blue = Color(0xFF1D4ED8);
+      expect(
+        edenFieldLaneTint(
+          blue,
+          surface: _light.surface,
+          mode: Brightness.light,
+        ),
+        Color.alphaBlend(blue.withValues(alpha: 0.10), _light.surface),
+      );
+      expect(
+        edenFieldLaneTint(blue, surface: _dark.surface, mode: Brightness.dark),
+        Color.alphaBlend(blue.withValues(alpha: 0.18), _dark.surface),
+      );
+      for (final Brightness mode in Brightness.values) {
+        final EdenBrandTokens t = mode == Brightness.dark ? _dark : _light;
+        expect(
+          edenFieldLaneTint(blue, surface: t.surface, mode: mode),
+          isNot(blue),
+          reason: mode.name,
+        );
+      }
+    });
+
+    test('case 8: page text reaches 4.5:1 on every lane tint', () {
+      for (final Brightness mode in Brightness.values) {
+        final EdenBrandTokens t = mode == Brightness.dark ? _dark : _light;
+        for (final Color edge in <Color>[...aaSafe, kEdenFieldLaneOne.edge]) {
+          final Color tint = edenFieldLaneTint(
+            edge,
+            surface: t.surface,
+            mode: mode,
+          );
+          expect(
+            edenContrastRatio(t.text, tint),
+            greaterThanOrEqualTo(4.5),
+            reason: '${mode.name} text on ${edenBrandHex(edge)} tint',
+          );
+          expect(
+            edenContrastRatio(t.mutedTextOn(tint, mode), tint),
+            greaterThanOrEqualTo(4.5),
+            reason: '${mode.name} muted text on ${edenBrandHex(edge)} tint',
+          );
+        }
+      }
+    });
+
+    test('case 9: the now line is DC2626 in light, moves in dark, 3:1', () {
+      expect(edenFieldNowLine(Brightness.light), const Color(0xFFDC2626));
+      expect(
+        edenFieldNowLine(Brightness.dark),
+        isNot(edenFieldNowLine(Brightness.light)),
+      );
+      expect(
+        edenContrastRatio(edenFieldNowLine(Brightness.light), _light.surface),
+        greaterThanOrEqualTo(3.0),
+      );
+      expect(
+        edenContrastRatio(edenFieldNowLine(Brightness.dark), _dark.surface),
+        greaterThanOrEqualTo(3.0),
+      );
+    });
+
+    test('case 10: the no-lane edge is stone and moves in dark', () {
+      expect(edenFieldNoLaneEdge(Brightness.light), const Color(0xFF78716C));
+      expect(
+        edenFieldNoLaneEdge(Brightness.dark),
+        isNot(edenFieldNoLaneEdge(Brightness.light)),
+      );
     });
   });
 }
