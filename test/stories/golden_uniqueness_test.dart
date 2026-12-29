@@ -186,15 +186,43 @@ class AwaitingCIBaseline {
 ///
 /// Leaving an entry here after its PNG lands would be a permanent hole in the
 /// floor wearing a temporary label.
-// SIXTH window (eden-ui-flutter#80): the `status-label` stories, four
-// baselines, added at the top of the list below on the same terms as the
-// fifth window.
+// SIXTH window (eden-ui-flutter#80): the `status-label` stories (four
+// baselines) and the `scheduler-v3` stories (four more), added at the top of
+// the list below on the same terms as the fifth window.
 //
 // FIFTH window (eden-ui-flutter#79): the three `phone-shell` stories, six
 // baselines. Registered locally because the goldens cannot be produced off
 // Linux, so the entries below name them until the update_goldens dispatch
 // commits the PNGs, and are deleted in that same commit.
 const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
+  AwaitingCIBaseline(
+    'scheduler-v3_day-wide.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3/day-wide story (light) -- one tech morning on the v3 scheduler day view at 1024: lane-1, two derived lanes, an overlapping pair, a block on no lane, a 30 minute block and the now line '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3_day-wide.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3/day-wide story (dark) -- one tech morning on the v3 scheduler day view at 1024: lane-1, two derived lanes, an overlapping pair, a block on no lane, a 30 minute block and the now line '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3_day-narrow.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3/day-narrow story (light) -- the same day at 360 without the 30 minute block '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3_day-narrow.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3/day-narrow story (dark) -- the same day at 360 without the 30 minute block '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
   AwaitingCIBaseline(
     'status-label_tones-390.light.png',
     'awaiting the CI update_goldens dispatch for the new '

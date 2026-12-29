@@ -33,9 +33,16 @@ void main() {
   });
 
   test(
-      'registry has exactly 86 stories '
+      'registry has exactly 88 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 37 co-located)', () {
+      '+ 39 co-located)', () {
+    // 86 -> 88: eden-ui-flutter#80's opt-in v3 scheduler style adds two
+    // `scheduler-v3` stories, both co-located. `day-wide` is one tech's morning
+    // on the day view at 1024 under a theme carrying EdenSchedulerV3Style:
+    // lane-1 on its hand-picked tint, two lanes that derive theirs, an
+    // overlapping pair, a block on no lane, a 30 minute block and the now
+    // line. `day-narrow` is the same day at 360, without the 30 minute block,
+    // and declares touch so it is held to the 48dp floor.
     // 84 -> 86: eden-ui-flutter#80's Eden UI v3 status label adds two
     // `status-label` stories, both co-located. `tones-390` is the five tones
     // (scheduled, in progress, done, waiting, urgent) each as a dot plus the
@@ -78,7 +85,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(86));
+    expect(StoryRegistry.instance.all().length, equals(88));
   });
 
   test('all story ids are unique', () {
