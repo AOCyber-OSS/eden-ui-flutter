@@ -186,11 +186,43 @@ class AwaitingCIBaseline {
 ///
 /// Leaving an entry here after its PNG lands would be a permanent hole in the
 /// floor wearing a temporary label.
+// SIXTH window (eden-ui-flutter#80): the `status-label` stories, four
+// baselines, added at the top of the list below on the same terms as the
+// fifth window.
+//
 // FIFTH window (eden-ui-flutter#79): the three `phone-shell` stories, six
 // baselines. Registered locally because the goldens cannot be produced off
 // Linux, so the entries below name them until the update_goldens dispatch
 // commits the PNGs, and are deleted in that same commit.
 const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
+  AwaitingCIBaseline(
+    'status-label_tones-390.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'status-label/tones-390 story (light) -- the five v3 status tones at 390, each a dot plus caller-supplied words '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'status-label_tones-390.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'status-label/tones-390 story (dark) -- the five v3 status tones at 390, each a dot plus caller-supplied words '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'status-label_tones-narrow.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'status-label/tones-narrow story (light) -- the same board at 240 with long status words, where the status ellipsizes '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'status-label_tones-narrow.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'status-label/tones-narrow story (dark) -- the same board at 240 with long status words, where the status ellipsizes '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
   AwaitingCIBaseline(
     'phone-shell_places-390.light.png',
     'awaiting the CI update_goldens dispatch for the new '

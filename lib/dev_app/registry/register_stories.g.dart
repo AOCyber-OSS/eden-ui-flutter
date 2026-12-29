@@ -13,6 +13,7 @@ import '../../src/widgets/eden_data_display/eden_customer_list.stories.dart';
 import '../../src/widgets/eden_data_display/eden_proposal_card.stories.dart';
 import '../../src/widgets/eden_data_display/eden_refusal.stories.dart';
 import '../../src/widgets/eden_data_display/eden_service_list.stories.dart';
+import '../../src/widgets/eden_field_v3/eden_status_label.stories.dart';
 import '../../src/widgets/eden_layout/eden_desktop_layout.stories.dart';
 import '../../src/widgets/eden_layout/eden_mobile_layout.stories.dart';
 import '../../src/widgets/eden_layout/eden_nav_item.stories.dart';
@@ -36,6 +37,9 @@ void registerGeneratedStories() {
     registry.register(s);
   }
   for (final s in edenServiceListStories) {
+    registry.register(s);
+  }
+  for (final s in edenStatusLabelStories) {
     registry.register(s);
   }
   for (final s in edenDesktopLayoutStories) {
