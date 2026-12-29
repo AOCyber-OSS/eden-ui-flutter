@@ -14,6 +14,7 @@ import '../eden_phone_shell/eden_phone_shell_style.dart';
 import 'agent_intent_data.dart';
 import 'eden_appointment_list.dart';
 import 'eden_intent_button.dart';
+import 'eden_scroll_when_bounded.dart';
 
 /// The caller's words for the two controls a `detail/appointment` payload can
 /// grant.
@@ -157,85 +158,92 @@ class EdenAppointmentDetail extends StatelessWidget {
         borderRadius: BorderRadius.circular(EdenRadii.lg),
         border: Border.all(color: t.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // A Wrap, not a Row: at a narrow width and a large text scale the
-          // status drops under the clock instead of fighting it for width.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.start,
-            spacing: EdenSpacing.space3,
-            runSpacing: EdenSpacing.space2,
-            children: <Widget>[
-              Column(
+      child: EdenScrollWhenBounded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // A Wrap, not a Row: at a narrow width and a large text scale the
+            // status drops under the clock instead of fighting it for width.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.start,
+              spacing: EdenSpacing.space3,
+              runSpacing: EdenSpacing.space2,
+              children: <Widget>[
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      edenFormatDay(data.startsAt),
+                      style: edenPhoneText(18, FontWeight.w700, t.text),
+                    ),
+                    const SizedBox(height: EdenSpacing.space1),
+                    Text(
+                      '${edenFormatClock(data.startsAt)} – '
+                      '${edenFormatClock(data.endsAt)}',
+                      style: edenPhoneText(
+                        14,
+                        FontWeight.w500,
+                        t.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                EdenStatusLabel(status: tone, label: data.status),
+              ],
+            ),
+            if (hasNotes) ...<Widget>[
+              const SizedBox(height: EdenSpacing.space3),
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Text(
-                    edenFormatDay(data.startsAt),
-                    style: edenPhoneText(18, FontWeight.w700, t.text),
+                  Icon(
+                    Icons.sticky_note_2_outlined,
+                    size: 18,
+                    color: t.textSecondary,
                   ),
-                  const SizedBox(height: EdenSpacing.space1),
-                  Text(
-                    '${edenFormatClock(data.startsAt)} – '
-                    '${edenFormatClock(data.endsAt)}',
-                    style: edenPhoneText(14, FontWeight.w500, t.textSecondary),
+                  const SizedBox(width: EdenSpacing.space2),
+                  Expanded(
+                    child: Text(
+                      // WHOLE, and a plain string: this is where a note is
+                      // read, so it is never cut to a line, and a note the
+                      // TOOL cut at its cap ends in an ellipsis rather than
+                      // passing as complete.
+                      data.notesTruncated ? '$notes…' : notes,
+                      style: edenPhoneText(
+                        14,
+                        FontWeight.w400,
+                        t.textSecondary,
+                        height: 1.4,
+                      ),
+                    ),
                   ),
                 ],
               ),
-              EdenStatusLabel(status: tone, label: data.status),
             ],
-          ),
-          if (hasNotes) ...<Widget>[
-            const SizedBox(height: EdenSpacing.space3),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Icon(
-                  Icons.sticky_note_2_outlined,
-                  size: 18,
-                  color: t.textSecondary,
-                ),
-                const SizedBox(width: EdenSpacing.space2),
-                Expanded(
-                  child: Text(
-                    // WHOLE, and a plain string: this is where a note is
-                    // read, so it is never cut to a line, and a note the
-                    // TOOL cut at its cap ends in an ellipsis rather than
-                    // passing as complete.
-                    data.notesTruncated ? '$notes…' : notes,
-                    style: edenPhoneText(
-                      14,
-                      FontWeight.w400,
-                      t.textSecondary,
-                      height: 1.4,
+            if (controls.isNotEmpty) ...<Widget>[
+              const SizedBox(height: EdenSpacing.space4),
+              Wrap(
+                spacing: EdenSpacing.space2,
+                runSpacing: EdenSpacing.space2,
+                children: <Widget>[
+                  for (final (EdenIntentAction action, String words)
+                      in controls)
+                    EdenIntentButton(
+                      key: ValueKey<String>(
+                        'eden-appointment-detail-action-${action.id}',
+                      ),
+                      words: words,
+                      tokens: t,
+                      onPressed: () => onAction!(action, data),
                     ),
-                  ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
-          if (controls.isNotEmpty) ...<Widget>[
-            const SizedBox(height: EdenSpacing.space4),
-            Wrap(
-              spacing: EdenSpacing.space2,
-              runSpacing: EdenSpacing.space2,
-              children: <Widget>[
-                for (final (EdenIntentAction action, String words) in controls)
-                  EdenIntentButton(
-                    key: ValueKey<String>(
-                      'eden-appointment-detail-action-${action.id}',
-                    ),
-                    words: words,
-                    tokens: t,
-                    onPressed: () => onAction!(action, data),
-                  ),
-              ],
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
