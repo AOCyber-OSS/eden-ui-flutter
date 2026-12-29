@@ -13,6 +13,7 @@ import '../eden_field_v3/eden_status_label.dart';
 import '../eden_phone_shell/eden_phone_shell_style.dart';
 import 'agent_intent_data.dart';
 import 'eden_appointment_list.dart';
+import 'eden_intent_button.dart';
 
 /// The caller's words for the two controls a `detail/appointment` payload can
 /// grant.
@@ -223,7 +224,7 @@ class EdenAppointmentDetail extends StatelessWidget {
               runSpacing: EdenSpacing.space2,
               children: <Widget>[
                 for (final (EdenIntentAction action, String words) in controls)
-                  _ActionButton(
+                  EdenIntentButton(
                     key: ValueKey<String>(
                       'eden-appointment-detail-action-${action.id}',
                     ),
@@ -235,48 +236,6 @@ class EdenAppointmentDetail extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// One granted control: outlined and neutral.
-///
-/// The foreground is the brand text colour, set explicitly. A default
-/// `OutlinedButton` takes the theme's primary, which is the gold, and gold
-/// text on a light surface is 2:1; the neutral overlay replaces Material's
-/// gold press flash for the same reason.
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    super.key,
-    required this.words,
-    required this.tokens,
-    required this.onPressed,
-  });
-
-  final String words;
-  final EdenBrandTokens tokens;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: tokens.text,
-        minimumSize: const Size(kEdenPhoneMinTarget, kEdenPhoneMinTarget),
-        padding: const EdgeInsets.symmetric(horizontal: EdenSpacing.space4),
-        side: BorderSide(color: tokens.border),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(EdenRadii.md),
-        ),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ).copyWith(overlayColor: edenNeutralOverlay(tokens)),
-      child: Text(
-        words,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: edenPhoneText(14, FontWeight.w600, tokens.text),
       ),
     );
   }

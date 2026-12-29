@@ -22,6 +22,13 @@
 //                                                  `starts_at`, `ends_at`,
 //                                                  `status`, `notes`, and no
 //                                                  client, service or staff
+//   13-get_customer_history-detail.json            a customer with NO history:
+//                                                  every count and total `0`,
+//                                                  `recent: []`, no
+//                                                  `last_seen_at`. The shape of
+//                                                  a `recent` row is from the
+//                                                  tool's `OutputSchema`, not a
+//                                                  recording
 //   14-get_customer_history-wrong-tenant-refusal.json
 //                                                  `is_error: true`,
 //                                                  `text: "get_customer_history:
@@ -538,4 +545,114 @@ class EdenAppointmentDetailData {
   /// cap." In the tool's `OutputSchema` and `omitempty` on the wire; NO
   /// recording carries it, so it defaults to false and its test is synthetic.
   final bool notesTruncated;
+}
+
+// ---------------------------------------------------------------------------
+// detail/customer-history
+// ---------------------------------------------------------------------------
+
+/// The action id a `detail/customer-history` payload uses to grant adding a
+/// note.
+///
+/// FIXTURE: `intent.actions[0].id` in eden-biz testdata 13 — `add_note`, bound
+/// to `tool_id: add_customer_note`. The id is matched; the tool id is handed
+/// back and never interpreted.
+const String kEdenCustomerHistoryAddNoteActionId = 'add_note';
+
+/// One entry of a `detail/customer-history` payload's `recent` array.
+///
+/// SOURCE: the tool's `OutputSchema` and `mcpHistoryItem` in eden-biz
+/// `go/internal/mcpserver/tool_crm_customer_history.go`. NOT A RECORDING:
+/// fixture 13 is a customer with no history, so `recent` is `[]` and no
+/// recorded row exists. Every populated row in this package's tests and
+/// stories is synthetic and says so.
+@immutable
+class EdenCustomerHistoryItem {
+  const EdenCustomerHistoryItem({
+    required this.occurredAt,
+    required this.kind,
+    this.summary,
+    this.summaryTruncated = false,
+  });
+
+  /// Wire key: `occurred_at`, an RFC3339 instant. Same timezone rule as
+  /// [EdenAppointmentSummary.startsAt]: the renderer reads the calendar
+  /// fields it is handed and never calls `toLocal()`.
+  final DateTime occurredAt;
+
+  /// Wire key: `kind`. SERVER-AUTHORED: the tool's own description says
+  /// "activity, task, call, email or sms", a locked five-value set, and the
+  /// Go source says it is deliberately NOT sanitised for that reason. Stays a
+  /// String and is drawn as sent; a sixth value must still render.
+  final String kind;
+
+  /// Wire key: `summary`. `omitempty`, so an absent key and an empty string
+  /// are one fact.
+  ///
+  /// UNTRUSTED TEXT, and the most dangerous in this package: "Tenant-authored
+  /// DATA" is the schema's own description, and the Go source names CRM notes
+  /// this product's highest-risk prompt-injection carrier. Drawn whole as
+  /// inert plain text; never parsed, linkified or acted on.
+  final String? summary;
+
+  /// Wire key: `summary_truncated`. "Cut at the text cap", `omitempty`.
+  final bool summaryTruncated;
+}
+
+/// The `intent.data` of a `detail/customer-history` payload.
+///
+/// FIXTURE: eden-biz testdata 13 (`get_customer_history`) — a customer with no
+/// history: `purchase_count`, `lifetime_value_cents`, `open_deal_count` and
+/// `open_deal_value_cents` all `0`, `recent: []`, and no `last_seen_at`.
+///
+/// TWO GAPS, both in the payload and neither this package's to fill:
+///
+///  * NO CURRENCY. `lifetime_value_cents` and `open_deal_value_cents` are
+///    minor units with nothing to read them by, exactly as `list/services`'
+///    `price_cents` (eden-biz#860). [EdenCustomerHistory.currencyCode] is
+///    therefore required and undefaulted.
+///  * NO CUSTOMER. No id and no name: the Go source says the name was CUT at
+///    measurement to hold the tool's byte budget and the id is not echoed
+///    because the caller supplied it. The card cannot say whose history it
+///    is, and the `add_note` action cannot say which customer it targets.
+@immutable
+class EdenCustomerHistoryData {
+  const EdenCustomerHistoryData({
+    required this.purchaseCount,
+    required this.lifetimeValueCents,
+    required this.openDealCount,
+    required this.openDealValueCents,
+    required this.recent,
+    this.lastSeenAt,
+    this.recentTruncated = false,
+  });
+
+  /// Wire key: `purchase_count` — "Completed purchases." ALWAYS emitted,
+  /// zero included: "this customer has bought nothing" is an answer.
+  final int purchaseCount;
+
+  /// Wire key: `lifetime_value_cents` — "Total spent, minor units." Always
+  /// emitted. No currency: see the class doc.
+  final int lifetimeValueCents;
+
+  /// Wire key: `open_deal_count` — "Deals not won or lost." Always emitted.
+  final int openDealCount;
+
+  /// Wire key: `open_deal_value_cents` — "Their value, minor units." Always
+  /// emitted. No currency: see the class doc.
+  final int openDealValueCents;
+
+  /// Wire key: `recent` — "Newest first", at most five. An empty LIST in
+  /// fixture 13, with the key present.
+  final List<EdenCustomerHistoryItem> recent;
+
+  /// Wire key: `last_seen_at`, an RFC3339 instant. OMITTED ENTIRELY when the
+  /// customer has no timeline (as in fixture 13): "an absent field is honest;
+  /// a zero time is a lie that renders as 1970". Same timezone rule as
+  /// [EdenCustomerHistoryItem.occurredAt].
+  final DateTime? lastSeenAt;
+
+  /// Wire key: `recent_truncated` — "Older activity omitted." `omitempty`;
+  /// no recording carries it, so it defaults to false.
+  final bool recentTruncated;
 }
