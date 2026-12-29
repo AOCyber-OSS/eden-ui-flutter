@@ -33,11 +33,12 @@ void main() {
   });
 
   test(
-      'registry has exactly 69 stories '
+      'registry has exactly 81 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 20 co-located)', () {
-    // 68 -> 69: Eden UI v3 step 2 adds `brand-tokens/ao`, the AO token table
-    // and bundled brand fonts in light and dark.
+      '+ 32 co-located)', () {
+    // 80 -> 81: Eden UI v3 step 2 adds `brand-tokens/ao`, the AO token table
+    // and bundled brand fonts in light and dark (68 -> 69 on main, merged in
+    // after the three eden-ui-flutter#50 components below).
     // 66 -> 67: eden-ui-flutter#58's third remediation adds
     // `desktop-layout/collapsed-badged-selection`. That story exists because
     // NOTHING rendered a collapsed rail — `_collapsed` is only ever
@@ -45,7 +46,25 @@ void main() {
     // `desktop-layout/narrow` at 720px still renders the EXPANDED rail. A
     // badge painted on the selection pill in the identical token (1.00:1,
     // invisible) therefore shipped with all seven checks green.
-    expect(StoryRegistry.instance.all().length, equals(69));
+    // 71 -> 76: eden-ui-flutter#50's `list/services` adds five states.
+    // THREE come from one recorded fixture and the fourth is synthetic and
+    // says so: fixture 08 records exactly ONE service, and a one-row render
+    // is green for every defect that only exists BETWEEN rows — price
+    // decimal alignment, a long name shoving the price off, baseline drift
+    // across rows of differing name length. `list-services/catalogue` is
+    // three rows built to stress precisely those, and `list-services/narrow`
+    // is those same rows at 390 — because the FIRST rendered baseline showed
+    // that at 1280 the long name never comes near the price, so the
+    // truncation the catalogue story claimed to cover was not being covered
+    // at all.
+    // 76 -> 80: eden-ui-flutter#50's `card/proposal` adds four states, and
+    // three of them exist because this is the first component whose
+    // controls MUTATE. `read-only` and `applied` are the two ways the
+    // decision controls must be absent — one because the payload withheld
+    // them, one because the payload says it is already committed — and
+    // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
+    // fraction of the width where an overflow would be invisible.
+    expect(StoryRegistry.instance.all().length, equals(81));
   });
 
   test('all story ids are unique', () {

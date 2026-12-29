@@ -239,3 +239,228 @@ enum EdenAppointmentStatusTone {
   static EdenAppointmentStatusTone of(String status) =>
       status.toLowerCase() == 'confirmed' ? confirmed : neutral;
 }
+
+// ---------------------------------------------------------------------------
+// list/customers
+// ---------------------------------------------------------------------------
+
+/// One row of a `list/customers` payload.
+///
+/// FIXTURE: `intent.data.customers[]` in eden-biz
+/// `go/internal/agentintent/testdata/11-find_customer-populated.json`, recorded
+/// from `find_customer(query: "Priya")`. Two rows, three keys each, and the
+/// keys below are transcribed from that recording rather than designed.
+@immutable
+class EdenCustomerSummary {
+  const EdenCustomerSummary({
+    required this.id,
+    required this.name,
+    required this.emailHint,
+  });
+
+  /// Wire key: `id`. A UUID. Carried so an action can name the row it was
+  /// fired against — see [EdenCustomerActionCallback].
+  final String id;
+
+  /// Wire key: `name`.
+  final String name;
+
+  /// Wire key: `email_hint`. **ALREADY MASKED BY THE TOOL**, and that is the
+  /// whole point of the field's name.
+  ///
+  /// The recording carries `p***@example.test`, not an address. The tool
+  /// decided what a caller with these scopes may see, and the renderer's job
+  /// is to display exactly that — never to unmask it, never to linkify it,
+  /// never to validate it as an email and style it as malformed because it
+  /// is not one. `find_customer` is a SEARCH surface: the hint exists to let
+  /// a human disambiguate two people called Priya without the payload
+  /// carrying either address.
+  ///
+  /// It is also why this is `emailHint` and not `email`. A field called
+  /// `email` invites a `mailto:` the data cannot support, and invites the
+  /// next component to expect a real address here.
+  final String emailHint;
+}
+
+/// The `intent.data` of a `list/customers` payload.
+///
+/// ONE KEY, and no truncation flag — unlike [EdenAppointmentListData]. The
+/// recording has no `truncated`, and `find_customer` is a query surface
+/// rather than a window over a known set, so there is no recorded signal
+/// that a result was cut. Adding a flag the payload never sends would be
+/// inventing a state no observation can produce.
+@immutable
+class EdenCustomerListData {
+  const EdenCustomerListData({required this.customers});
+
+  /// Wire key: `customers`.
+  ///
+  /// An empty LIST means "nobody matched" — a real answer, the same way
+  /// fixture 02's empty `appointments` does. There is no recorded
+  /// customers-empty fixture (eden-biz records one for appointments only),
+  /// so the empty STORY for this component is synthetic and says so.
+  final List<EdenCustomerSummary> customers;
+}
+
+/// One row of a `list/services` payload.
+///
+/// FIXTURE: eden-biz testdata 08 (`list_services`, `arguments: {}`). The
+/// tool's `OutputSchema` makes all four of these REQUIRED
+/// (`tool_catalog.go:80`), so none of them is nullable here.
+@immutable
+class EdenServiceSummary {
+  const EdenServiceSummary({
+    required this.id,
+    required this.name,
+    required this.durationMinutes,
+    required this.priceCents,
+  });
+
+  /// Wire key: `id`.
+  final String id;
+
+  /// Wire key: `name`.
+  final String name;
+
+  /// Wire key: `duration_minutes`.
+  final int durationMinutes;
+
+  /// Wire key: `price_cents` — "List price in minor units."
+  ///
+  /// THE PAYLOAD CARRIES NO CURRENCY. `appointment_types`, the table
+  /// `list_services` reads, has `price` and `price_cents` and no `currency`
+  /// column, while eleven other eden-biz tables (`payments`, `invoices`,
+  /// `orders`, …) each carry one. So money has a currency everywhere it is
+  /// collected and none where it is quoted: eden-biz#860.
+  ///
+  /// That is why [EdenServiceList.currencyCode] is a REQUIRED parameter
+  /// rather than a defaulted one — see its doc for why no default is
+  /// acceptable here.
+  final int priceCents;
+}
+
+/// A `list/services` payload's `intent.data`.
+///
+/// NO `truncated` FLAG, for the same reason [EdenCustomerListData] has none:
+/// the recording carries none, and `list_services` takes no arguments — it
+/// is the whole catalogue, not a window onto it.
+@immutable
+class EdenServiceListData {
+  const EdenServiceListData({required this.services});
+
+  /// Wire key: `services`. Empty is a real answer — an empty catalogue.
+  final List<EdenServiceSummary> services;
+}
+
+/// An action that decides a PROPOSAL rather than invoking a tool.
+///
+/// WHY THIS IS A SEPARATE TYPE FROM [EdenIntentAction], when eden-biz sends
+/// both through one struct. `agentintent.Action` is:
+///
+/// ```go
+/// type Action struct {
+///   ID         string `json:"id"`
+///   ToolID     string `json:"tool_id,omitempty"`
+///   ProposalID string `json:"proposal_id,omitempty"`
+///   Decision   string `json:"decision,omitempty"`
+/// }
+/// ```
+///
+/// Every binding field is `omitempty`, so the wire type permits an action
+/// that binds to NOTHING (`{"id": "approve"}` decodes cleanly) and an action
+/// that binds to BOTH. Collapsing that into one Dart class would let a list
+/// component be handed a proposal decision, and this card be handed a tool
+/// invocation, with nothing stopping either until runtime. Two types make
+/// the mismatch a compile error and leave the unbindable case to the
+/// adapter, which is the only layer that sees the raw envelope.
+///
+/// Approving is not reading. The cost of rendering a control bound to the
+/// wrong thing is not a wrong pixel, it is a mutation the user did not
+/// intend to authorize.
+@immutable
+class EdenProposalAction {
+  const EdenProposalAction({
+    required this.id,
+    required this.proposalId,
+    required this.decision,
+  });
+
+  /// Wire key: `id`. Fixture 05 records `approve` and `reject`.
+  final String id;
+
+  /// Wire key: `proposal_id`. eden-biz's own integrity test asserts this
+  /// equals `intent.data.action_id` for every `card/proposal` fixture
+  /// (`fixtures_integrity_test.go:172`). [EdenProposalCard] re-checks it
+  /// rather than assuming it — see that widget's doc.
+  final String proposalId;
+
+  /// Wire key: `decision`. Fixture 05 records `approve` and `reject`.
+  ///
+  /// THIS, NOT [id], IS THE BINDING. The id is a free label; the decision is
+  /// what the caller sends back. An action carrying an empty decision binds
+  /// to nothing and must not be rendered as a control.
+  final String decision;
+
+  @override
+  bool operator ==(Object other) =>
+      other is EdenProposalAction &&
+      other.id == id &&
+      other.proposalId == proposalId &&
+      other.decision == decision;
+
+  @override
+  int get hashCode => Object.hash(id, proposalId, decision);
+
+  @override
+  String toString() =>
+      'EdenProposalAction($id -> $proposalId/$decision)';
+}
+
+/// A `card/proposal` payload's `intent.data`.
+///
+/// FIXTURE: eden-biz testdata 05 (`create_lead` routed through the real
+/// `actionsink.NewMCPProposer`). All four keys are present in the recording.
+///
+/// WHAT IS NOT HERE, AND IT IS THE WHOLE PROBLEM: nothing says what is being
+/// proposed. The recording's `source.tool` is `create_lead` and its
+/// `source.arguments` name Jordan Lee — but `source` is the FIXTURE's own
+/// metadata and does not exist in a production envelope. `intent.data` is
+/// the proposer's return value and carries exactly these four keys. See
+/// [EdenProposalCard.subject].
+@immutable
+class EdenProposalData {
+  const EdenProposalData({
+    required this.actionId,
+    required this.applied,
+    required this.status,
+    required this.expiresAt,
+  });
+
+  /// Wire key: `action_id`. The proposal's own id, which every action's
+  /// `proposal_id` must equal.
+  final String actionId;
+
+  /// Wire key: `applied`. `false` in the recording.
+  ///
+  /// PAYLOAD-CARRIED STATE, so it is allowed to suppress affordances — see
+  /// [EdenProposalCard].
+  final bool applied;
+
+  /// Wire key: `status`. `pending_approval` in the recording.
+  ///
+  /// Stays a String rather than becoming an enum, for the reason
+  /// [EdenAppointmentSummary.status] gives: one observed value is not a
+  /// closed set, and a closed set that guesses wrong fails at the worst
+  /// moment.
+  final String status;
+
+  /// Wire key: `expires_at`, an RFC3339 instant. The recording's proposal
+  /// TTL is exactly 30 minutes from the anchor.
+  ///
+  /// Same timezone rule as [EdenAppointmentSummary.startsAt]: the renderer
+  /// reads the calendar fields it is handed and never calls `toLocal()`.
+  final DateTime expiresAt;
+}
+
+/// The only `status` value any recording has produced for a live proposal.
+const String kEdenProposalPendingStatus = 'pending_approval';
