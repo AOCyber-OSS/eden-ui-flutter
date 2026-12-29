@@ -266,6 +266,70 @@ const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
     'on feat/50-four-display-components, landing the PNG and '
     'DELETING this entry in one commit.',
   ),
+  AwaitingCIBaseline(
+    'detail-customer-history_empty.light.png',
+    'eden-ui-flutter#50 `detail/customer-history`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-customer-history_empty.dark.png',
+    'eden-ui-flutter#50 `detail/customer-history`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-customer-history_read-only.light.png',
+    'eden-ui-flutter#50 `detail/customer-history`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-customer-history_read-only.dark.png',
+    'eden-ui-flutter#50 `detail/customer-history`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-customer-history_populated.light.png',
+    'eden-ui-flutter#50 `detail/customer-history`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-customer-history_populated.dark.png',
+    'eden-ui-flutter#50 `detail/customer-history`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-customer-history_narrow.light.png',
+    'eden-ui-flutter#50 `detail/customer-history`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'detail-customer-history_narrow.dark.png',
+    'eden-ui-flutter#50 `detail/customer-history`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
 ];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so

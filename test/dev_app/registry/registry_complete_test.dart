@@ -33,9 +33,17 @@ void main() {
   });
 
   test(
-      'registry has exactly 94 stories '
+      'registry has exactly 98 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 45 co-located)', () {
+      '+ 49 co-located)', () {
+    // 94 -> 98: eden-ui-flutter#50's `detail/customer-history` adds four
+    // states. Fixture 13 is a customer with NO history, so only two come from
+    // it (`empty`, the answer "nothing on record", and `read-only`, that
+    // answer with the actions emptied) and the other two are synthetic and say
+    // so: `populated` (every figure, `last_seen_at`, five rows one per `kind`
+    // the tool can emit, a hostile summary) and `narrow` (those rows at 390
+    // with both truncation flags set). The row shape is the tool's
+    // OutputSchema; no recording has a row.
     // 90 -> 94: eden-ui-flutter#50's `detail/appointment` adds four states.
     // THREE come from fixture 07 (`populated`, `read-only` with the actions
     // emptied, and `narrow` at 390 where the whole notes wrap and two controls
@@ -98,7 +106,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(94));
+    expect(StoryRegistry.instance.all().length, equals(98));
   });
 
   test('all story ids are unique', () {
