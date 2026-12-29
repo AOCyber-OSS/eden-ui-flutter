@@ -34,6 +34,10 @@
 //                                                  09:00-12:00 and 13:00-17:00,
 //                                                  with nothing sent for the
 //                                                  hour between
+//   10-get_scheduling_summary-summary.json        five integers and nothing
+//                                                  else: 62 total, 1 completed,
+//                                                  0 cancelled, 61 upcoming,
+//                                                  5000 revenue
 //   14-get_customer_history-wrong-tenant-refusal.json
 //                                                  `is_error: true`,
 //                                                  `text: "get_customer_history:
@@ -734,4 +738,61 @@ class EdenAvailabilitySlotsData {
   /// key present. Fixture 09 has fourteen, with a one-hour gap at lunch that
   /// is the tool's statement and not a defect.
   final List<EdenAvailabilitySlot> slots;
+}
+
+// ---------------------------------------------------------------------------
+// summary/scheduling
+// ---------------------------------------------------------------------------
+
+/// The action id a `summary/scheduling` payload uses to grant the jump to the
+/// upcoming appointments.
+///
+/// FIXTURE: `intent.actions[0].id` in eden-biz testdata 10 — `view_upcoming`,
+/// bound to `tool_id: list_upcoming_appointments`. The id is matched; the tool
+/// id is handed back and never interpreted.
+const String kEdenSchedulingViewUpcomingActionId = 'view_upcoming';
+
+/// The `intent.data` of a `summary/scheduling` payload.
+///
+/// FIXTURE: eden-biz testdata 10 (`get_scheduling_summary`, `arguments: {}`).
+/// Five integers, all REQUIRED by the tool's `OutputSchema`, so none is
+/// nullable. No list, no free text: the Go source calls it "aggregate counts,
+/// zero free text".
+///
+/// THE COUNTS ARE NOT PARTS OF THE TOTAL. `total_appointments` is "all
+/// appointments on record"; the others are by status. Fixture 10 happens to
+/// add up (62 = 1 + 0 + 61) and a book with any other status will not, so
+/// nothing here is derived from anything else.
+///
+/// NO CURRENCY. `total_revenue_cents` is "the sum of the list price of
+/// completed appointments, in minor units", and that list price lives on
+/// `appointment_types`, which has no currency column (eden-biz#860).
+/// [EdenSchedulingSummary.currencyCode] is therefore required and undefaulted.
+@immutable
+class EdenSchedulingSummaryData {
+  const EdenSchedulingSummaryData({
+    required this.totalAppointments,
+    required this.completedCount,
+    required this.cancelledCount,
+    required this.upcomingCount,
+    required this.totalRevenueCents,
+  });
+
+  /// Wire key: `total_appointments` — "All appointments on record for the
+  /// company."
+  final int totalAppointments;
+
+  /// Wire key: `completed_count` — "Appointments with status completed."
+  final int completedCount;
+
+  /// Wire key: `cancelled_count` — "Appointments with status cancelled."
+  final int cancelledCount;
+
+  /// Wire key: `upcoming_count` — "Not completed or cancelled and starting in
+  /// the future."
+  final int upcomingCount;
+
+  /// Wire key: `total_revenue_cents` — "Sum of the list price of completed
+  /// appointments, in minor units." No currency: see the class doc.
+  final int totalRevenueCents;
 }
