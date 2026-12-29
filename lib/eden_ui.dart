@@ -74,6 +74,8 @@ export 'src/widgets/eden_indicator.dart';
 export 'src/widgets/eden_carousel.dart';
 export 'src/widgets/eden_diagram/eden_diagram_exports.dart';
 export 'src/widgets/eden_layout/eden_layout_exports.dart';
+// Eden UI v3 phone shell — the data-agnostic header and Places frame.
+export 'src/widgets/eden_phone_shell/eden_phone_shell_exports.dart';
 // Data-display components — the widgets a headless agent addresses by
 // `component_id`. See eden_data_display_exports.dart.
 export 'src/widgets/eden_data_display/eden_data_display_exports.dart';
@@ -403,6 +405,7 @@ export 'src/theme/eden_profile_fonts.dart';
 export 'src/theme/eden_adaptive_theme.dart';
 export 'src/theme/brand/eden_brand_contrast.dart';
 export 'src/theme/brand/eden_brand_tokens.dart';
+export 'src/theme/brand/eden_brand_selection.dart';
 export 'src/theme/brand/eden_brand_fonts.dart';
 export 'src/theme/brand/eden_brand_font_loader.dart';
 export 'src/theme/brand/eden_brand_font_licenses.dart';
