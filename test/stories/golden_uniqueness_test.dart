@@ -330,6 +330,86 @@ const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
     'on feat/50-four-display-components, landing the PNG and '
     'DELETING this entry in one commit.',
   ),
+  AwaitingCIBaseline(
+    'list-availability-slots_populated.light.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'list-availability-slots_populated.dark.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'list-availability-slots_read-only.light.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'list-availability-slots_read-only.dark.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'list-availability-slots_selected.light.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'list-availability-slots_selected.dark.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'list-availability-slots_empty.light.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'list-availability-slots_empty.dark.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'list-availability-slots_narrow.light.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
+  AwaitingCIBaseline(
+    'list-availability-slots_narrow.dark.png',
+    'eden-ui-flutter#50 `list/availability-slots`: registered on a macOS '
+    'workstation, where kGoldenSkipReason is non-null so no golden '
+    'can be blessed locally. Closed by the update_goldens dispatch '
+    'on feat/50-four-display-components, landing the PNG and '
+    'DELETING this entry in one commit.',
+  ),
 ];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so

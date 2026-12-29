@@ -33,9 +33,18 @@ void main() {
   });
 
   test(
-      'registry has exactly 98 stories '
+      'registry has exactly 103 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 49 co-located)', () {
+      '+ 54 co-located)', () {
+    // 98 -> 103: eden-ui-flutter#50's `list/availability-slots` adds five
+    // states. THREE come from fixture 09 (`populated`, fourteen half-hour
+    // slots with the lunch gap left as a gap; `read-only` with the actions
+    // emptied; and `narrow` at 390, where the slots have to wrap into rows)
+    // and two are synthetic and say so: `empty` (eden-biz records no
+    // empty-availability case, and a card that draws nothing is
+    // indistinguishable from one that failed to draw) and `selected` (the
+    // caller's pick, the one place the neutral selected fill is drawn on this
+    // surface).
     // 94 -> 98: eden-ui-flutter#50's `detail/customer-history` adds four
     // states. Fixture 13 is a customer with NO history, so only two come from
     // it (`empty`, the answer "nothing on record", and `read-only`, that
@@ -106,7 +115,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(98));
+    expect(StoryRegistry.instance.all().length, equals(103));
   });
 
   test('all story ids are unique', () {

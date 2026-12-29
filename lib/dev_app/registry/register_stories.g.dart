@@ -10,6 +10,7 @@ import 'story_registry.dart';
 import '../../src/theme/brand/eden_brand_tokens.stories.dart';
 import '../../src/widgets/eden_data_display/eden_appointment_detail.stories.dart';
 import '../../src/widgets/eden_data_display/eden_appointment_list.stories.dart';
+import '../../src/widgets/eden_data_display/eden_availability_slots.stories.dart';
 import '../../src/widgets/eden_data_display/eden_customer_history.stories.dart';
 import '../../src/widgets/eden_data_display/eden_customer_list.stories.dart';
 import '../../src/widgets/eden_data_display/eden_proposal_card.stories.dart';
@@ -32,6 +33,9 @@ void registerGeneratedStories() {
     registry.register(s);
   }
   for (final s in edenAppointmentListStories) {
+    registry.register(s);
+  }
+  for (final s in edenAvailabilitySlotsStories) {
     registry.register(s);
   }
   for (final s in edenCustomerHistoryStories) {
