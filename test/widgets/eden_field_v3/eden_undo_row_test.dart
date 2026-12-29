@@ -5,7 +5,9 @@
 //
 //   1. draws the label and the undo label it was given, and no other text
 //   2. the Undo button fires onUndo once; the label area does not
-//   3. the Undo target and the row are at least 48 x 48 (above the 44 floor)
+//   3. the Undo target and the row are exactly 48 tall for one line (the
+//      floor, above the 44 of both platforms, and no more: a button that
+//      expands to fill a loose parent is not a 48 target, it is the screen)
 //   4. a screen reader hears a LIVE REGION with the label (what a toast's
 //      announcement did) and a separate button with the undo label
 //   5. neutral: the row fill is the elevated surface, never an accent, and
@@ -80,18 +82,19 @@ void main() {
     expect(undone, 1);
   });
 
-  testWidgets('case 3: the Undo target and the row are at least 48 x 48', (
+  testWidgets('case 3: the Undo target and the row are exactly 48 tall', (
     tester,
   ) async {
     await wrap(tester, _row(), width: 390);
 
+    // EXACTLY 48, not "at least": the test slot is loose and 800 tall, and a
+    // button that expands to fill it (a bare Center does) would pass
+    // "at least 48" at 800. One line of label fits inside 48, so the row and
+    // the button are the floor and no more.
     final Size undo = tester.getSize(find.byKey(_undoKey));
     expect(undo.width, greaterThanOrEqualTo(48));
-    expect(undo.height, greaterThanOrEqualTo(48));
-    expect(
-      tester.getSize(find.byKey(_rowKey)).height,
-      greaterThanOrEqualTo(48),
-    );
+    expect(undo.height, kEdenPhoneMinTarget);
+    expect(tester.getSize(find.byKey(_rowKey)).height, kEdenPhoneMinTarget);
   });
 
   testWidgets('case 4: a live region with the label, and an Undo button', (
@@ -129,14 +132,8 @@ void main() {
       final EdenBrandTokens t = mode == Brightness.dark
           ? EdenBrandTokens.aoDark
           : EdenBrandTokens.aoLight;
-      final Material fill = tester.widget<Material>(
-        find
-            .descendant(
-              of: find.byKey(_rowKey),
-              matching: find.byType(Material),
-            )
-            .first,
-      );
+      // The row IS the Material: the key sits on it.
+      final Material fill = tester.widget<Material>(find.byKey(_rowKey));
       expect(fill.color, t.elevated);
       expect(fill.color, isNot(t.accent));
       expect(fill.color, isNot(t.accent2));
