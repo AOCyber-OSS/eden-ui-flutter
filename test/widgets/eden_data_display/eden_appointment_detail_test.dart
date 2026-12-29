@@ -396,7 +396,10 @@ void main() {
 
       // Neutral, never the gold: neither action is the screen's main action.
       final OutlinedButton button = tester.widget<OutlinedButton>(
-        find.byKey(_rescheduleKey),
+        find.descendant(
+          of: find.byKey(_rescheduleKey),
+          matching: find.byType(OutlinedButton),
+        ),
       );
       final Color? fg = button.style!.foregroundColor!.resolve(<WidgetState>{});
       expect(fg, t.text);

@@ -18,6 +18,10 @@
 //                                                  limit 50), `truncated: true`
 //   03-get_appointment-wrong-tenant-refusal.json   `is_error: true`,
 //                                                  `text: "appointment not found"`
+//   07-get_appointment-detail.json                 ONE appointment: `id`,
+//                                                  `starts_at`, `ends_at`,
+//                                                  `status`, `notes`, and no
+//                                                  client, service or staff
 //   14-get_customer_history-wrong-tenant-refusal.json
 //                                                  `is_error: true`,
 //                                                  `text: "get_customer_history:
@@ -464,3 +468,74 @@ class EdenProposalData {
 
 /// The only `status` value any recording has produced for a live proposal.
 const String kEdenProposalPendingStatus = 'pending_approval';
+
+// ---------------------------------------------------------------------------
+// detail/appointment
+// ---------------------------------------------------------------------------
+
+/// The action id a `detail/appointment` payload uses to grant rescheduling.
+///
+/// FIXTURE: `intent.actions[0].id` in eden-biz testdata 07 — `reschedule`,
+/// bound to `tool_id: reschedule_appointment`. The id is matched; the tool id
+/// is handed back and never interpreted.
+///
+/// The second recorded action, `cancel` (`cancel_appointment`), is
+/// [kEdenAppointmentCancelActionId]: the same id the list's trailing control
+/// uses in fixture 01.
+const String kEdenAppointmentRescheduleActionId = 'reschedule';
+
+/// The `intent.data` of a `detail/appointment` payload.
+///
+/// FIXTURE: eden-biz testdata 07 (`get_appointment`). Five keys, transcribed.
+///
+/// WHAT THIS PAYLOAD DOES NOT CARRY, AND IT IS A GAP: the appointment's
+/// client, service and staff. `list_upcoming_appointments` rows name all
+/// three (`client_name`, `service_name`, `staff_name`); `get_appointment`'s
+/// `OutputSchema` has `id`, `starts_at`, `ends_at`, `status`, `notes` and
+/// `notes_truncated` and `additionalProperties: false`. So the DETAIL of an
+/// appointment says less than the ROW for it, and a card built from the
+/// payload alone cannot say whose appointment it is or what it is for. This
+/// component draws what it is given and invents nothing; a caller that knows
+/// the names composes them around it. The fix is in the tool's output
+/// schema, not here.
+@immutable
+class EdenAppointmentDetailData {
+  const EdenAppointmentDetailData({
+    required this.id,
+    required this.startsAt,
+    required this.endsAt,
+    required this.status,
+    this.notes,
+    this.notesTruncated = false,
+  });
+
+  /// Wire key: `id`. A UUID. Not drawn; handed back so an action can name the
+  /// row it was fired against.
+  final String id;
+
+  /// Wire key: `starts_at`, an RFC3339 instant. Same timezone rule as
+  /// [EdenAppointmentSummary.startsAt]: the renderer reads the calendar
+  /// fields it is handed and never calls `toLocal()`.
+  final DateTime startsAt;
+
+  /// Wire key: `ends_at`. Same timezone rule as [startsAt].
+  final DateTime endsAt;
+
+  /// Wire key: `status`. `"confirmed"` in the recording. A free string with
+  /// no CHECK constraint behind it on the eden-biz side, so it stays a
+  /// String; see [EdenAppointmentStatusTone] for why it is not an enum.
+  final String status;
+
+  /// Wire key: `notes`. Present in fixture 07, and `omitempty` on the wire,
+  /// so an absent key and an empty string are the same fact.
+  ///
+  /// UNTRUSTED TEXT. Fixture 07 carries the same live prompt-injection
+  /// attempt fixture 01's fifth row does. Drawn whole as inert text, never
+  /// parsed, linkified or handed to anything that could act on it.
+  final String? notes;
+
+  /// Wire key: `notes_truncated`. "True when notes were cut at the free-text
+  /// cap." In the tool's `OutputSchema` and `omitempty` on the wire; NO
+  /// recording carries it, so it defaults to false and its test is synthetic.
+  final bool notesTruncated;
+}
