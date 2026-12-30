@@ -204,7 +204,46 @@ class AwaitingCIBaseline {
 /// `scheduler-v3-list`, `scheduler-v3-mobile`, `scheduler-v3-swimlane`,
 /// `dispatch-v3`) closed the same way: 24 baselines from the update_goldens
 /// dispatch, and their 24 entries deleted in that commit.
-const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[];
+/// The tenth window (eden-ui-flutter#88: `v3-primitives`) is open: six
+/// baselines await the update_goldens dispatch.
+const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
+  AwaitingCIBaseline(
+    'v3-primitives_buttons.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'v3-primitives/buttons story (light) -- every v3 button variant, size and state at 390 '
+        '(eden-ui-flutter#88)',
+  ),
+  AwaitingCIBaseline(
+    'v3-primitives_buttons.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'v3-primitives/buttons story (dark) -- every v3 button variant, size and state at 390 '
+        '(eden-ui-flutter#88)',
+  ),
+  AwaitingCIBaseline(
+    'v3-primitives_icon-buttons.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'v3-primitives/icon-buttons story (light) -- bordered and ghost v3 icon buttons, enabled and disabled '
+        '(eden-ui-flutter#88)',
+  ),
+  AwaitingCIBaseline(
+    'v3-primitives_icon-buttons.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'v3-primitives/icon-buttons story (dark) -- bordered and ghost v3 icon buttons, enabled and disabled '
+        '(eden-ui-flutter#88)',
+  ),
+  AwaitingCIBaseline(
+    'v3-primitives_cards.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'v3-primitives/cards story (light) -- three v3 cards at 390: title, title and subtitle, own child '
+        '(eden-ui-flutter#88)',
+  ),
+  AwaitingCIBaseline(
+    'v3-primitives_cards.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'v3-primitives/cards story (dark) -- three v3 cards at 390: title, title and subtitle, own child '
+        '(eden-ui-flutter#88)',
+  ),
+];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
 /// two files can be compared by one map lookup.

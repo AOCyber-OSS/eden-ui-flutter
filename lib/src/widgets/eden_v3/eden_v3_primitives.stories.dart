@@ -1,0 +1,186 @@
+// Co-located stories for the Eden UI v3 primitives: EdenButton, EdenIconButton
+// and EdenCard under EdenUiV3Style (eden-ui-flutter#88).
+//
+//   v3-primitives/buttons     every variant at md, the three sizes, icons
+//                             and disabled, at 390. Loading is not drawn:
+//                             its spinner never settles, so the harness
+//                             cannot snapshot it; unit case 9 covers it
+//   v3-primitives/icon-buttons  bordered and ghost, enabled and disabled
+//   v3-primitives/cards       a title card, a title + subtitle card and a
+//                             card with its own child, at 390
+//
+// Each story opts its own subtree in with `EdenUiV3Style.attachTo`, which is
+// how an app opts a screen in. The words are this fixture's: the widgets own
+// none.
+//
+// GOLDENS are generated and compared in CI on Linux only; the six baselines
+// are awaited in `kAwaitingCIBaseline` until the update_goldens dispatch
+// lands them.
+
+import 'package:flutter/material.dart';
+
+import '../../../dev_app/registry/eden_story.dart';
+import '../../a11y/eden_input_modality.dart';
+import '../eden_button.dart';
+import '../eden_card.dart';
+import 'eden_icon_button.dart';
+import 'eden_ui_v3_style.dart';
+
+/// The `v3-primitives` state fixtures. Registered by tool/gen_stories.dart.
+/// Never hand-edit lib/dev_app/registry/register_stories.g.dart.
+final List<EdenStory> edenV3PrimitivesStories = <EdenStory>[
+  EdenStory(
+    id: 'v3-primitives/buttons',
+    component: 'v3-primitives',
+    name: 'v3 buttons: variants, sizes, states',
+    icon: Icons.smart_button_outlined,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _Buttons()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/icon-buttons',
+    component: 'v3-primitives',
+    name: 'v3 icon buttons',
+    icon: Icons.more_horiz,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _IconButtons()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/cards',
+    component: 'v3-primitives',
+    name: 'v3 cards',
+    icon: Icons.crop_square,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _Cards()),
+  ),
+];
+
+void _noop() {}
+
+/// Opts the story's subtree into v3, as an app would for one screen.
+class _V3 extends StatelessWidget {
+  const _V3({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: EdenUiV3Style.attachTo(Theme.of(context)),
+    child: Padding(padding: const EdgeInsets.all(16), child: child),
+  );
+}
+
+class _Buttons extends StatelessWidget {
+  const _Buttons();
+
+  @override
+  Widget build(BuildContext context) => const Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: <Widget>[
+      EdenButton(label: 'Start job', onPressed: _noop),
+      EdenButton(
+        label: 'Later',
+        variant: EdenButtonVariant.secondary,
+        onPressed: _noop,
+      ),
+      EdenButton(
+        label: 'Remove',
+        variant: EdenButtonVariant.danger,
+        onPressed: _noop,
+      ),
+      EdenButton(
+        label: 'Skip',
+        variant: EdenButtonVariant.ghost,
+        onPressed: _noop,
+      ),
+      EdenButton(label: 'Small', size: EdenButtonSize.sm, onPressed: _noop),
+      EdenButton(label: 'Large', size: EdenButtonSize.lg, onPressed: _noop),
+      EdenButton(
+        label: 'Add part',
+        icon: Icons.add,
+        variant: EdenButtonVariant.secondary,
+        onPressed: _noop,
+      ),
+      EdenButton(
+        label: 'Next stop',
+        trailingIcon: Icons.chevron_right,
+        pill: true,
+        onPressed: _noop,
+      ),
+      EdenButton(label: 'Not yet', disabled: true, onPressed: _noop),
+      EdenButton(
+        label: 'Finish job',
+        size: EdenButtonSize.lg,
+        fullWidth: true,
+        onPressed: _noop,
+      ),
+    ],
+  );
+}
+
+class _IconButtons extends StatelessWidget {
+  const _IconButtons();
+
+  @override
+  Widget build(BuildContext context) => const Wrap(
+    spacing: 8,
+    children: <Widget>[
+      EdenIconButton(
+        icon: Icons.more_horiz,
+        semanticLabel: 'More',
+        onPressed: _noop,
+      ),
+      EdenIconButton(
+        icon: Icons.search,
+        semanticLabel: 'Search',
+        onPressed: _noop,
+      ),
+      EdenIconButton(
+        icon: Icons.close,
+        semanticLabel: 'Close',
+        ghost: true,
+        onPressed: _noop,
+      ),
+      EdenIconButton(icon: Icons.delete_outline, semanticLabel: 'Delete'),
+    ],
+  );
+}
+
+class _Cards extends StatelessWidget {
+  const _Cards();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      EdenCard(title: 'Riverside Dental'),
+      SizedBox(height: 12),
+      EdenCard(
+        title: 'Furnace tune-up',
+        subtitle: '14 Elm St, 9:00 to 10:30',
+        onTap: _noop,
+      ),
+      SizedBox(height: 12),
+      EdenCard(
+        child: Row(
+          children: <Widget>[
+            Expanded(child: Text('3 parts on the truck')),
+            EdenButton(
+              label: 'Check',
+              size: EdenButtonSize.sm,
+              variant: EdenButtonVariant.secondary,
+              onPressed: _noop,
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
