@@ -164,8 +164,13 @@ void main() {
       final ThemeData base = EdenTheme.light();
       final ThemeData attached = EdenFieldV3Style.attachTo(base);
       expect(attached.extension<EdenFieldV3Style>(), isNotNull);
-      expect(attached.extension<EdenBrandTokens>(), isNotNull);
       expect(base.extension<EdenFieldV3Style>(), isNull);
+      // Every extension the base theme had is still there.
+      expect(base.extensions, isNotEmpty);
+      expect(attached.extensions.length, base.extensions.length + 1);
+      for (final Object key in base.extensions.keys) {
+        expect(attached.extensions.containsKey(key), isTrue, reason: '$key');
+      }
 
       // A second attach replaces: still exactly one, and every other
       // extension survives.

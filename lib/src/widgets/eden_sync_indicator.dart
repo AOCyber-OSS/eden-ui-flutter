@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../tokens/colors.dart';
 import '../tokens/radii.dart';
 import '../tokens/spacing.dart';
+import 'eden_field_v3/eden_field_v3_style.dart';
+import 'eden_field_v3/eden_sync_v3.dart';
 import 'sync_indicator/sync_indicator_details.dart';
 
 // ---------------------------------------------------------------------------
@@ -212,6 +214,26 @@ class _EdenSyncStatusBarState extends State<EdenSyncStatusBar>
   Widget build(BuildContext context) {
     if (_dismissed) return const SizedBox.shrink();
 
+    // Opt-in Eden UI v3 look (eden-ui-flutter#80): only under a theme that
+    // carries EdenFieldV3Style. The fade and the dismiss state stay here.
+    if (EdenFieldV3Style.maybeOf(context) != null) {
+      return FadeTransition(
+        opacity: _fadeAnim,
+        child: EdenSyncStatusBarV3(
+          status: widget.status,
+          message: widget.message ?? _defaultMessage(),
+          onRetry: widget.status == EdenSyncStatus.error ? widget.onRetry : null,
+          onDismiss:
+              widget.onDismiss != null && widget.status != EdenSyncStatus.syncing
+              ? () {
+                  setState(() => _dismissed = true);
+                  widget.onDismiss?.call();
+                }
+              : null,
+        ),
+      );
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -366,6 +388,15 @@ class EdenSyncProgressIndicator extends StatelessWidget {
     final progress = totalItems > 0 ? itemsSynced / totalItems : 0.0;
     final displayLabel = label ?? '$itemsSynced / $totalItems synced';
 
+    // Opt-in Eden UI v3 look (eden-ui-flutter#80).
+    if (EdenFieldV3Style.maybeOf(context) != null) {
+      return EdenSyncProgressIndicatorV3(
+        progress: progress,
+        label: displayLabel,
+        linear: linear,
+      );
+    }
+
     if (linear) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -469,6 +500,15 @@ class EdenConflictCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opt-in Eden UI v3 look (eden-ui-flutter#80).
+    if (EdenFieldV3Style.maybeOf(context) != null) {
+      return EdenConflictCardV3(
+        conflict: conflict,
+        onResolveConflict: onResolveConflict,
+        onDismiss: onDismiss,
+      );
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final borderColor =
@@ -725,6 +765,11 @@ class EdenOfflineBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opt-in Eden UI v3 look (eden-ui-flutter#80).
+    if (EdenFieldV3Style.maybeOf(context) != null) {
+      return EdenOfflineBadgeV3(label: label, available: available);
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -794,6 +839,11 @@ class EdenSyncQueue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opt-in Eden UI v3 look (eden-ui-flutter#80).
+    if (EdenFieldV3Style.maybeOf(context) != null) {
+      return EdenSyncQueueV3(operations: operations, onRetry: onRetry);
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -851,10 +901,17 @@ class EdenStaleDataWarning extends StatelessWidget {
     this.lastSyncTime,
     this.onRefresh,
     this.onDismiss,
+    this.refreshLabel,
   });
 
   /// Human-readable last sync time (e.g. "15 min ago").
   final String? lastSyncTime;
+
+  /// The refresh button's accessible name, in the app's language. Used by the
+  /// opt-in v3 look (`EdenFieldV3Style`), where the refresh target is a
+  /// button a screen reader must be able to name; the v2 look ignores it and
+  /// is unchanged. Null leaves the button unnamed, as v2 has always done.
+  final String? refreshLabel;
 
   /// Called when the user taps refresh.
   final VoidCallback? onRefresh;
@@ -864,6 +921,16 @@ class EdenStaleDataWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opt-in Eden UI v3 look (eden-ui-flutter#80).
+    if (EdenFieldV3Style.maybeOf(context) != null) {
+      return EdenStaleDataWarningV3(
+        lastSyncTime: lastSyncTime,
+        onRefresh: onRefresh,
+        onDismiss: onDismiss,
+        refreshLabel: refreshLabel,
+      );
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
