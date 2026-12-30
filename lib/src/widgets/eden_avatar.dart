@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../tokens/colors.dart';
+import 'eden_v3/eden_avatar_v3.dart';
+import 'eden_v3/eden_ui_v3_style.dart';
 
 /// Avatar size presets.
 enum EdenAvatarSize { xs, sm, md, lg, xl }
@@ -28,21 +31,26 @@ class EdenAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // v3 opt-in (eden-ui-flutter#88): the v2 code below is not edited.
+    if (EdenUiV3Style.isOn(context)) return EdenAvatarV3(avatar: this);
     final theme = Theme.of(context);
     final sizing = _resolveSizing();
 
     Widget avatar;
     if (image != null) {
-      avatar = CircleAvatar(
-        radius: sizing.radius,
-        backgroundImage: image,
-      );
+      avatar = CircleAvatar(radius: sizing.radius, backgroundImage: image);
     } else {
       avatar = CircleAvatar(
         radius: sizing.radius,
-        backgroundColor: backgroundColor ?? theme.colorScheme.primary.withValues(alpha: 0.1),
+        backgroundColor:
+            backgroundColor ?? theme.colorScheme.primary.withValues(alpha: 0.1),
         child: Text(
-          (initials ?? '?').substring(0, initials != null && initials!.length >= 2 ? 2 : (initials?.length ?? 1)),
+          (initials ?? '?').substring(
+            0,
+            initials != null && initials!.length >= 2
+                ? 2
+                : (initials?.length ?? 1),
+          ),
           style: TextStyle(
             fontSize: sizing.fontSize,
             fontWeight: FontWeight.w600,

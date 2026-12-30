@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../tokens/colors.dart';
 import '../tokens/spacing.dart';
+import 'eden_v3/eden_banner_v3.dart';
+import 'eden_v3/eden_ui_v3_style.dart';
 
 /// Banner variant types.
 enum EdenBannerVariant { info, success, warning, danger }
@@ -30,6 +33,8 @@ class EdenBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // v3 opt-in (eden-ui-flutter#88): the v2 code below is not edited.
+    if (EdenUiV3Style.isOn(context)) return EdenBannerV3(banner: this);
     final colors = _resolveColors();
 
     return Container(
