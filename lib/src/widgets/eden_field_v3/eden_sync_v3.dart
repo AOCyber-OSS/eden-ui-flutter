@@ -483,10 +483,16 @@ class EdenConflictCardV3 extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(EdenSpacing.space3),
             child: Table(
+              // The field name is as wide as its longest word (so "Status" is
+              // never broken to "Statu" over "s") up to a third of the card;
+              // the two values share the rest.
               columnWidths: const <int, TableColumnWidth>{
-                0: FlexColumnWidth(1),
-                1: FlexColumnWidth(2),
-                2: FlexColumnWidth(2),
+                0: MinColumnWidth(
+                  IntrinsicColumnWidth(),
+                  FractionColumnWidth(0.34),
+                ),
+                1: FlexColumnWidth(1),
+                2: FlexColumnWidth(1),
               },
               border: TableBorder(
                 top: hairline,
