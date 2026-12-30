@@ -19,6 +19,7 @@ import '../../src/widgets/eden_data_display/eden_scheduling_summary.stories.dart
 import '../../src/widgets/eden_data_display/eden_service_list.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_checklist_row.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_scheduler_v3.stories.dart';
+import '../../src/widgets/eden_field_v3/eden_signature_v3.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_status_label.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_sync_v3.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_undo_row.stories.dart';
@@ -63,6 +64,9 @@ void registerGeneratedStories() {
     registry.register(s);
   }
   for (final s in edenSchedulerV3Stories) {
+    registry.register(s);
+  }
+  for (final s in edenSignatureV3Stories) {
     registry.register(s);
   }
   for (final s in edenStatusLabelStories) {

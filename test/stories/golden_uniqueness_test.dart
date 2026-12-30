@@ -198,11 +198,54 @@ class AwaitingCIBaseline {
 /// closed the same way: 34 baselines from the update_goldens dispatch, and
 /// their 34 entries deleted in that commit.
 // EIGHTH window (eden-ui-flutter#80): the three `sync-v3` stories (six
-// baselines) and the two `checklist-row` stories (four more), added at the top
-// of the list below on the same terms as the seventh. Registered locally because the goldens cannot be produced off
+// baselines), the two `checklist-row` stories (four more) and the three
+// `signature-v3` stories (six more), added at the top of the list below on the
+// same terms as the seventh. Registered locally because the goldens cannot be produced off
 // Linux, so the entries name them until the update_goldens dispatch commits
 // the PNGs, and are deleted in that same commit.
 const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
+  AwaitingCIBaseline(
+    'signature-v3_page-390.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'signature-v3/page-390 story (light) -- the v3 signature capture page, signed, at 390 '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'signature-v3_page-390.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'signature-v3/page-390 story (dark) -- the v3 signature capture page, signed, at 390 '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'signature-v3_error-390.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'signature-v3/error-390 story (light) -- the v3 capture page with the inline error under the pad at 390 '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'signature-v3_error-390.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'signature-v3/error-390 story (dark) -- the v3 capture page with the inline error under the pad at 390 '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'signature-v3_error-narrow.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'signature-v3/error-narrow story (light) -- the same inline error at 320 with a long message that wraps '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'signature-v3_error-narrow.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'signature-v3/error-narrow story (dark) -- the same inline error at 320 with a long message that wraps '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
   AwaitingCIBaseline(
     'checklist-row_card-390.light.png',
     'awaiting the CI update_goldens dispatch for the new '
