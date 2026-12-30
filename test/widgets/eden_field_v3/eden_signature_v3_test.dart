@@ -74,6 +74,9 @@ Future<void> _open(
   addTearDown(tester.view.resetDevicePixelRatio);
   ThemeData themed(ThemeData base) =>
       v3 ? EdenFieldV3Style.attachTo(base) : base;
+  // A second _open in one test must start from no Navigator: the old one
+  // would keep the first page on top and hide the Open button.
+  await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
