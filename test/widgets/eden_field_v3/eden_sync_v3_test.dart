@@ -735,6 +735,45 @@ void main() {
     });
   });
 
+  group('the conflict card, found by looking at the render', () {
+    testWidgets('case 18b: a short field name is one line at 320, not broken', (
+      tester,
+    ) async {
+      // The render of sync-v3/queue-narrow showed "Statu" over "s": the 1:2:2
+      // columns gave the field name 52px. A name is as wide as its longest
+      // word or it is wrong.
+      // 16 of page padding each side, as the story has it: a 288 card.
+      await _pump(
+        tester,
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: EdenConflictCard(
+            conflict: EdenConflictData(
+              id: 'c',
+              title: 'Work order',
+              fields: <EdenConflictField>[
+                EdenConflictField(
+                  fieldName: 'Status',
+                  localValue: 'Done and signed',
+                  serverValue: 'Waiting for parts',
+                ),
+                EdenConflictField(
+                  fieldName: 'Crew',
+                  localValue: 'Dana',
+                  serverValue: 'Reese',
+                ),
+              ],
+            ),
+          ),
+        ),
+        width: 320,
+      );
+      final double status = tester.getSize(find.text('Status')).height;
+      final double crew = tester.getSize(find.text('Crew')).height;
+      expect(status, crew, reason: 'both names are one line');
+    });
+  });
+
   group('the offline badge', () {
     for (final Brightness mode in Brightness.values) {
       testWidgets(
