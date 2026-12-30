@@ -32,8 +32,8 @@
 //      overflow, no cell under 48
 //  10. a tap on a day fires onDateSelected with that date, and a screen reader
 //      hears the same "Select m/d/yyyy" button the v2 cell announces
-//  11. a tap on a chip fires onEventTap with the event and not the day; a tap
-//      on a dot does the same
+//  11. a tap on a chip fires onEventTap with the event and not the day; a dot
+//      is an INDICATOR, not a target: a tap on it selects the day
 //
 //   overflow sheet
 //  12. "+N more" is drawn in accent text (never a gold fill) and opens a sheet
@@ -46,6 +46,9 @@
 //      number, an event title, a "+N" count or the sheet title v2 already had
 //  15. dark mode: the day numbers are the dark text colour and the header
 //      holds 4.5:1 on the dark page
+//  16. a chip and the "+N more" row are at least 24 tall (WCAG 2.5.8)
+//  17. at 390 no tappable node is under 48 (the dots carry no tap of their
+//      own), with an onEventTap wired
 library;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
@@ -85,6 +88,11 @@ Finder _dot(String id) =>
     find.byKey(ValueKey<String>('eden-scheduler-v3-month-dot-$id'));
 Finder _sheetRow(String id) =>
     find.byKey(ValueKey<String>('eden-scheduler-v3-month-sheet-row-$id'));
+Finder _more(int day) => find.byKey(
+  ValueKey<String>(
+    'eden-scheduler-v3-month-more-2026-05-${day.toString().padLeft(2, '0')}',
+  ),
+);
 Finder _todayMark() =>
     find.byKey(const ValueKey<String>('eden-scheduler-v3-month-today'));
 
@@ -410,7 +418,7 @@ void main() {
       await tester.tap(_cell(12));
       expect(taps, <DateTime>[DateTime(2026, 5, 12)]);
       final SemanticsNode node = tester.getSemantics(
-        find.bySemanticsLabel('Select 5/12/2026'),
+        find.bySemanticsLabel(RegExp(r'^Select 5/12/2026')),
       );
       expect(node.getSemanticsData().flagsCollection.isButton, isTrue);
       handle.dispose();
@@ -436,6 +444,7 @@ void main() {
       expect(days, isEmpty);
 
       events.clear();
+      days.clear();
       await _pump(
         tester,
         _month(
@@ -448,8 +457,9 @@ void main() {
         height: 640,
       );
       await tester.tap(_dot('a'));
-      expect(events, <String>['a']);
-      expect(days, isEmpty);
+      // A dot is an indicator, not a target: the tap is the day's.
+      expect(events, isEmpty);
+      expect(days, <DateTime>[DateTime(2026, 5, 15)]);
     });
   });
 
@@ -474,6 +484,7 @@ void main() {
         tester,
         _month(events: five(), onEventTap: (e) => taps.add(e.id)),
         v3: true,
+        height: 800,
       );
 
       final EdenBrandTokens t = EdenBrandTokens.aoLight;
@@ -551,6 +562,48 @@ void main() {
           .toList();
       expect(strings, isNotEmpty);
       expect(strings.where((String s) => !allowed.hasMatch(s)), isEmpty);
+    });
+
+    testWidgets('case 16: a chip and the +N more row are at least 24 tall', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _month(
+          events: <EdenSchedulerEvent>[
+            for (int i = 0; i < 5; i++)
+              _event('m$i', 'Job $i', 21, hour: 8 + i, color: _lane1),
+          ],
+        ),
+        v3: true,
+        height: 800,
+      );
+
+      expect(tester.getSize(_chip('m0')).height, greaterThanOrEqualTo(24));
+      expect(tester.getSize(_more(21)).height, greaterThanOrEqualTo(24));
+      expect(tester.getSize(_more(21)).width, greaterThanOrEqualTo(24));
+    });
+
+    testWidgets('case 17: at 390 no tappable node is under 48', (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        _month(
+          events: <EdenSchedulerEvent>[
+            _event('a', 'Heater', 15, color: _lane1),
+            _event('b', 'Furnace', 15, hour: 11, color: _blue),
+            _event('c', 'Panel', 20),
+          ],
+          onEventTap: (_) {},
+        ),
+        v3: true,
+        width: 390,
+        height: 640,
+      );
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      handle.dispose();
     });
 
     testWidgets('case 15: dark mode is the dark text on the dark page', (
