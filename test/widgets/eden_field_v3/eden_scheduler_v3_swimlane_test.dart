@@ -36,6 +36,9 @@
 //  W11. NO NEW WORDS: Date, the dated row labels, titles and truck names
 //  W12. dark: header and block text are the dark text, the tint derives over
 //       the dark surface
+//  W13. with room to spare the trucks share it, so the board fills its slot
+//       (found on the first render: three 160px trucks left 680px of page
+//       beside them); it never narrows a truck under 160
 library;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
@@ -434,6 +437,32 @@ void main() {
         .toList();
     expect(strings, isNotEmpty);
     expect(strings.where((String s) => !allowed.hasMatch(s)), isEmpty);
+  });
+
+  testWidgets('W13: the trucks share the room, never under 160', (
+    tester,
+  ) async {
+    await _pump(tester, _swimlane(), v3: true, width: 1300);
+    double total = 0;
+    for (final String id in <String>['r1', 'r2', 'r3']) {
+      final double w = tester.getSize(_header(id)).width;
+      expect(w, greaterThanOrEqualTo(160));
+      total += w;
+    }
+    expect(total, closeTo(1300 - 120, 0.5));
+
+    await _pump(
+      tester,
+      _swimlane(
+        resources: <EdenSchedulerResource>[
+          for (int i = 0; i < 10; i++)
+            EdenSchedulerResource(id: 't$i', name: 'Truck $i', color: _blue),
+        ],
+        events: const <EdenSchedulerEvent>[],
+      ),
+      v3: true,
+    );
+    expect(tester.getSize(_header('t0')).width, 160);
   });
 
   testWidgets('W12: dark is the dark text over a derived tint', (tester) async {
