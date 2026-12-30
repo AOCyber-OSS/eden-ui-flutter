@@ -78,6 +78,7 @@ export 'src/widgets/eden_layout/eden_layout_exports.dart';
 export 'src/widgets/eden_phone_shell/eden_phone_shell_exports.dart';
 // Eden UI v3 field parts — opt-in restyles of the field widgets (#80).
 export 'src/widgets/eden_field_v3/eden_field_v3_exports.dart';
+export 'src/widgets/eden_v3/eden_v3_exports.dart';
 // Data-display components — the widgets a headless agent addresses by
 // `component_id`. See eden_data_display_exports.dart.
 export 'src/widgets/eden_data_display/eden_data_display_exports.dart';
@@ -409,6 +410,7 @@ export 'src/theme/brand/eden_brand_contrast.dart';
 export 'src/theme/brand/eden_brand_tokens.dart';
 export 'src/theme/brand/eden_brand_selection.dart';
 export 'src/theme/brand/eden_field_tokens.dart';
+export 'src/theme/brand/eden_surface_v3_tokens.dart';
 export 'src/theme/brand/eden_brand_fonts.dart';
 export 'src/theme/brand/eden_brand_font_loader.dart';
 export 'src/theme/brand/eden_brand_font_licenses.dart';
