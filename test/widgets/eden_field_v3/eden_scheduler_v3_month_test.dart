@@ -49,6 +49,8 @@
 //  16. a chip and the "+N more" row are at least 24 tall (WCAG 2.5.8)
 //  17. at 390 no tappable node is under 48 (the dots carry no tap of their
 //      own), with an onEventTap wired
+//  18. a chip's words start clear of its 4px edge (found on the first render:
+//      the edge is painted inside the box, so a 4px inset touched it)
 library;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
@@ -600,6 +602,26 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
       handle.dispose();
+    });
+
+    testWidgets('case 18: a chip\'s words start clear of its edge', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _month(
+          events: <EdenSchedulerEvent>[
+            _event('one', 'Replace heater', 15, color: _lane1),
+          ],
+        ),
+        v3: true,
+      );
+
+      final double gap =
+          tester.getTopLeft(find.text('Replace heater')).dx -
+          tester.getTopLeft(_chip('one')).dx -
+          4;
+      expect(gap, greaterThanOrEqualTo(4));
     });
 
     testWidgets('case 15: dark mode is the dark text on the dark page', (
