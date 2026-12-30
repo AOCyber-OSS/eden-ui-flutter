@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand/eden_field_tokens.dart';
 import '../theme/eden_status_palette.dart';
 import '../tokens/colors.dart';
 import '../tokens/spacing.dart';
 import 'eden_card.dart';
 import 'eden_empty_state.dart';
+import 'eden_field_v3/eden_dispatch_v3.dart';
+import 'eden_field_v3/eden_field_v3_style.dart';
+import 'eden_field_v3/eden_scheduler_v3_style.dart';
 import 'eden_status_badge.dart';
 import 'eden_urgency_badge.dart';
 import 'scheduler/scheduler_controller.dart';
@@ -177,6 +181,17 @@ class EdenDispatchPage extends StatefulWidget {
 class _EdenDispatchPageState extends State<EdenDispatchPage> {
   @override
   Widget build(BuildContext context) {
+    // Opt-in v3 (eden-ui-flutter#80): a theme that carries EdenFieldV3Style
+    // gets the v3 page; the lane tints come from an EdenSchedulerV3Style when
+    // that is attached too. Without the marker, everything below is the v2
+    // page, untouched.
+    if (EdenFieldV3Style.maybeOf(context) != null) {
+      return EdenDispatchPageV3(
+        page: widget,
+        lanes: Theme.of(context).extension<EdenSchedulerV3Style>()?.lanes ??
+            kEdenFieldLanes,
+      );
+    }
     return LayoutBuilder(builder: (ctx, constraints) {
       final width = constraints.maxWidth;
       if (width >= 1280) {

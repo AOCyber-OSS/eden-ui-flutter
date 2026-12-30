@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
 import '../../tokens/spacing.dart';
+import '../eden_field_v3/eden_scheduler_v3_month.dart';
+import '../eden_field_v3/eden_scheduler_v3_style.dart';
 import '../eden_scheduler.dart';
 import 'scheduler_models.dart';
 
@@ -47,6 +49,20 @@ class EdenSchedulerMonthView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opt-in v3 (eden-ui-flutter#80): a theme that carries the extension gets
+    // the v3 month. Without one, everything below is the v2 view, untouched.
+    final v3 = Theme.of(context).extension<EdenSchedulerV3Style>();
+    if (v3 != null) {
+      return EdenSchedulerV3Month(
+        focusedDate: focusedDate,
+        today: today,
+        events: events,
+        onDateSelected: onDateSelected,
+        onEventTap: onEventTap,
+        maxEventsPerCell: maxEventsPerCell,
+        style: v3,
+      );
+    }
     final firstOfMonth = DateTime(focusedDate.year, focusedDate.month, 1);
     final daysInMonth =
         DateTime(focusedDate.year, focusedDate.month + 1, 0).day;

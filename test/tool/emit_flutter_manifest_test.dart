@@ -31,7 +31,7 @@ void main() {
       StoryRegistry.instance.all().length,
       reason: 'one manifest entry per registered story',
     );
-    expect(entries.length, 115,
+    expect(entries.length, 127,
         reason: '38-05 registers 45 stories; Objective 40 adds 4 '
             'autofill/selection stories; Objective 23 (TRD 23-05) adds the 11 '
             'co-located nav/layout stories; eden-ui-flutter#50 adds the 6 '
@@ -67,7 +67,11 @@ void main() {
             'eden-ui-flutter#80 adds the 2 `checklist-row` stories '
             '(card-390, card-narrow) -> 112; '
             'eden-ui-flutter#80 adds the 3 `signature-v3` stories '
-            '(page-390, error-390, error-narrow) -> 115');
+            '(page-390, error-390, error-narrow) -> 115; '
+            'eden-ui-flutter#80 adds the 2 `scheduler-v3-month` stories (wide, phone) -> 117; '
+            'eden-ui-flutter#80 adds the 2 `scheduler-v3-list` stories (phone, wide) and the 2 `scheduler-v3-mobile` stories (day, month) -> 121; '
+            'eden-ui-flutter#80 adds the 3 `scheduler-v3-swimlane` stories (week, busy, fallback) -> 124; '
+            'eden-ui-flutter#80 adds the 3 `dispatch-v3` stories (board-1300, two-zone-1100, tabbed-390) -> 127');
   });
 
   test('every entry matches the eden-docs flutter ManifestEntry contract', () {
