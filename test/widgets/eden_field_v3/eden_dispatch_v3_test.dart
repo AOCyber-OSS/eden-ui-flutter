@@ -449,6 +449,10 @@ void main() {
     final FloatingActionButton w = tester.widget<FloatingActionButton>(fab);
     expect(w.backgroundColor, t.surface);
     expect(w.foregroundColor, t.text);
+    // Flat, like the rest of the board: a hairline, no shadow (the elevation
+    // shadow drew a 2px dark ring round the button in the render).
+    expect(w.elevation, 0);
+    expect(w.highlightElevation, 0);
     final RoundedRectangleBorder shape = w.shape! as RoundedRectangleBorder;
     expect(shape.side.color, t.border);
     expect(shape.side.width, lessThanOrEqualTo(1));
