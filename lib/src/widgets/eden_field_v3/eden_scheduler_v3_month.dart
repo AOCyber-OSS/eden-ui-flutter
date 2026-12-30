@@ -601,7 +601,12 @@ class _Chip extends StatelessWidget {
         child: SizedBox(
           height: height,
           child: Padding(
-            padding: const EdgeInsets.only(left: EdenSpacing.space1),
+            // The 4px edge is drawn inside the box, not around the child: the
+            // words start one gap clear of it.
+            padding: const EdgeInsets.only(
+              left: kEdenLaneEdgeWidth + EdenSpacing.space1,
+              right: EdenSpacing.space1,
+            ),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
