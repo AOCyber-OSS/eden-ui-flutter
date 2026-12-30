@@ -12,6 +12,8 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/spacing.dart';
+import 'eden_field_v3/eden_field_v3_style.dart';
+import 'eden_field_v3/eden_signature_v3.dart';
 import 'eden_signature_pad.dart';
 
 /// Immutable result of a successful signature capture.
@@ -25,6 +27,55 @@ class EdenSignatureCaptureResult {
   final List<EdenSignatureStroke> strokes;
   final DateTime signedAt;
   final Map<String, String> metadata;
+}
+
+/// The words [EdenSignatureCapturePage] draws on its own, in the app's
+/// language.
+///
+/// THE DEFAULTS ARE THE CURRENT ENGLISH, word for word, so a page given no
+/// labels draws what it always drew. [title], [instructions] and `signerName`
+/// were already parameters of the page and stay there.
+class EdenSignatureCaptureLabels {
+  const EdenSignatureCaptureLabels({
+    this.signer = 'Signer',
+    this.clear = 'Clear',
+    this.save = 'Save Signature',
+    this.saving = 'Saving...',
+    this.placeholder = 'Sign here',
+    this.signedOn = _defaultSignedOn,
+    this.saveFailed = _defaultSaveFailed,
+  });
+
+  /// The name under the pad when the page has no `signerName`.
+  final String signer;
+
+  /// The Clear buttons (the app bar's and the body's).
+  final String clear;
+
+  /// The Save button.
+  final String save;
+
+  /// The Save button while `onSigned` is running.
+  final String saving;
+
+  /// The words in the empty pad.
+  final String placeholder;
+
+  /// The line under the signer's name, from the date it is drawn on. The
+  /// default is "Signed on M/D/YYYY".
+  final String Function(DateTime date) signedOn;
+
+  /// The message shown when `onSigned` throws, from the error. The default is
+  /// `Failed to save signature: $error`. The default look shows it in a
+  /// SnackBar; the opt-in v3 look shows the same text as an inline line under
+  /// the pad.
+  final String Function(Object error) saveFailed;
+
+  static String _defaultSignedOn(DateTime date) =>
+      'Signed on ${date.month}/${date.day}/${date.year}';
+
+  static String _defaultSaveFailed(Object error) =>
+      'Failed to save signature: $error';
 }
 
 /// Full-screen single-task signature capture flow.
@@ -47,6 +98,11 @@ class EdenSignatureCaptureResult {
 ///
 /// [onSigned] is an optional async hook fired BEFORE the pop. If [onSigned]
 /// throws, the page does NOT pop and a SnackBar surfaces the error.
+///
+/// OPT-IN EDEN UI V3 LOOK (eden-ui-flutter#80). Under a theme carrying
+/// `EdenFieldV3Style` the failure is an inline line under the pad with the
+/// SAME message text, not a SnackBar; it stays until the signer clears, draws
+/// or saves again. A theme without it is unchanged, SnackBar included.
 class EdenSignatureCapturePage extends StatefulWidget {
   const EdenSignatureCapturePage({
     super.key,
@@ -57,6 +113,7 @@ class EdenSignatureCapturePage extends StatefulWidget {
     this.initialStrokes = const [],
     this.onSigned,
     this.showAppBarClear = true,
+    this.labels = const EdenSignatureCaptureLabels(),
   });
 
   final String title;
@@ -71,6 +128,10 @@ class EdenSignatureCapturePage extends StatefulWidget {
   /// (e.g. for read-only review screens).
   final bool showAppBarClear;
 
+  /// The words the page draws on its own, in the app's language. The defaults
+  /// are the current English.
+  final EdenSignatureCaptureLabels labels;
+
   @override
   State<EdenSignatureCapturePage> createState() =>
       _EdenSignatureCapturePageState();
@@ -82,6 +143,9 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
   // remounting it with the new (empty) initialStrokes list.
   int _padKey = 0;
   bool _isSaving = false;
+  // The v3 look's inline error; always null in the default look, which shows
+  // a SnackBar instead.
+  String? _error;
 
   @override
   void initState() {
@@ -92,19 +156,26 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
   bool get _hasStrokes => _strokes.isNotEmpty;
 
   void _onStrokesChanged(List<EdenSignatureStroke> strokes) {
-    setState(() => _strokes = List<EdenSignatureStroke>.of(strokes));
+    setState(() {
+      _strokes = List<EdenSignatureStroke>.of(strokes);
+      _error = null;
+    });
   }
 
   void _clear() {
     setState(() {
       _strokes = const [];
       _padKey++;
+      _error = null;
     });
   }
 
   Future<void> _save() async {
     if (!_hasStrokes || _isSaving) return;
-    setState(() => _isSaving = true);
+    setState(() {
+      _isSaving = true;
+      _error = null;
+    });
     final result = EdenSignatureCaptureResult(
       strokes: List<EdenSignatureStroke>.of(_strokes),
       signedAt: DateTime.now(),
@@ -118,20 +189,26 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
       Navigator.of(context).pop(result);
     } catch (e) {
       if (!mounted) return;
+      final message = widget.labels.saveFailed(e);
+      if (EdenFieldV3Style.maybeOf(context) != null) {
+        setState(() {
+          _isSaving = false;
+          _error = message;
+        });
+        return;
+      }
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Failed to save signature: $e'),
+        content: Text(message),
         backgroundColor: const Color(0xFFEF4444),
       ));
     }
   }
 
-  String _formattedDate(DateTime dt) =>
-      '${dt.month}/${dt.day}/${dt.year}';
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final v3 = EdenFieldV3Style.maybeOf(context) != null;
 
     return Scaffold(
       appBar: AppBar(
@@ -140,11 +217,28 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
           if (widget.showAppBarClear && _hasStrokes)
             TextButton(
               onPressed: _isSaving ? null : _clear,
-              child: const Text('Clear'),
+              style: v3 ? edenSignatureAppBarClearStyle(context) : null,
+              child: Text(widget.labels.clear),
             ),
         ],
       ),
-      body: Padding(
+      // Opt-in Eden UI v3 look (eden-ui-flutter#80); the default body below is
+      // the one the page has always had.
+      body: v3
+          ? EdenSignatureCaptureBodyV3(
+              labels: widget.labels,
+              instructions: widget.instructions,
+              signerName: widget.signerName,
+              error: _error,
+              hasStrokes: _hasStrokes,
+              isSaving: _isSaving,
+              padKey: ValueKey('eden_sig_pad_$_padKey'),
+              initialStrokes: _padKey == 0 ? widget.initialStrokes : const [],
+              onStrokesChanged: _onStrokesChanged,
+              onClear: _clear,
+              onSave: _save,
+            )
+          : Padding(
         padding: const EdgeInsets.all(EdenSpacing.space6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -164,6 +258,7 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
                     key: ValueKey('eden_sig_pad_$_padKey'),
                     height: constraints.maxHeight,
                     showControls: false,
+                    placeholderText: widget.labels.placeholder,
                     initialStrokes:
                         _padKey == 0 ? widget.initialStrokes : const [],
                     readOnly: _isSaving,
@@ -179,7 +274,7 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
                 const Expanded(child: Divider()),
                 const SizedBox(width: 8),
                 Text(
-                  widget.signerName ?? 'Signer',
+                  widget.signerName ?? widget.labels.signer,
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
@@ -189,7 +284,7 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Signed on ${_formattedDate(DateTime.now())}',
+              widget.labels.signedOn(DateTime.now()),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -203,7 +298,7 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
                     onPressed:
                         (_hasStrokes && !_isSaving) ? _clear : null,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Clear'),
+                    label: Text(widget.labels.clear),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                           vertical: EdenSpacing.space4),
@@ -222,7 +317,8 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.check),
-                    label: Text(_isSaving ? 'Saving...' : 'Save Signature'),
+                    label: Text(
+                        _isSaving ? widget.labels.saving : widget.labels.save),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                           vertical: EdenSpacing.space4),

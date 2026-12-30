@@ -33,9 +33,32 @@ void main() {
   });
 
   test(
-      'registry has exactly 107 stories '
+      'registry has exactly 115 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 58 co-located)', () {
+      '+ 66 co-located)', () {
+    // 112 -> 115: eden-ui-flutter#80's opt-in v3 signature capture page adds
+    // three `signature-v3` stories, all co-located, under a theme carrying
+    // EdenFieldV3Style. `page-390` is the real page, signed, with a signer
+    // name; `error-390` and `error-narrow` (320, a long message that wraps)
+    // are the page's v3 body with the inline error showing under the pad,
+    // composed directly because the error appears only after a tap and a story
+    // is a state, not a script (the tap path is eden_signature_v3_test).
+    // 110 -> 112: eden-ui-flutter#80's runtime checklist row adds two
+    // `checklist-row` stories, both co-located, each a checklist card on the
+    // page background. `card-390` is the reference card: an unchecked row, a
+    // ticked required row, a row with a trailing meta, a required row not yet
+    // ticked and a ticked row that can no longer be changed; `card-narrow` is
+    // 320 wide with long words, a label that wraps with its marker on the
+    // same line and a meta that ellipsizes.
+    // 107 -> 110: eden-ui-flutter#80's opt-in v3 sync indicator adds three
+    // `sync-v3` stories, all co-located, each a screen of a tech's sync state
+    // under a theme carrying EdenFieldV3Style. `bars-390` is the five status
+    // bars (online, offline, syncing, error with Retry, conflict) with the
+    // stale-data warning and both offline badges; `conflict-390` is the
+    // conflict card with its three buttons and the two progress indicators;
+    // `queue-narrow` is 320 wide, the queue with all four operation states, a
+    // long label and a long error, and the conflict card, where the three
+    // buttons have to wrap.
     // 103 -> 107: eden-ui-flutter#50's `summary/scheduling` adds four states.
     // THREE come from fixture 10 (`populated` with `view_upcoming` granted,
     // `read-only` with the actions emptied, and `narrow` at 390 where the five
@@ -122,7 +145,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(107));
+    expect(StoryRegistry.instance.all().length, equals(115));
   });
 
   test('all story ids are unique', () {

@@ -6,6 +6,7 @@
 // provider, no fetching, and no user-facing text lives here: every label is
 // the caller's.
 
+export 'eden_checklist_row.dart';
 export 'eden_field_v3_style.dart';
 export 'eden_status_label.dart';
 export 'eden_scheduler_v3_block.dart';

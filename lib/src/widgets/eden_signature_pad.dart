@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import '../theme/brand/eden_brand_tokens.dart';
 import '../tokens/colors.dart';
 import '../tokens/radii.dart';
 import '../tokens/spacing.dart';
+import 'eden_field_v3/eden_field_v3_style.dart';
+import 'eden_phone_shell/eden_phone_shell_style.dart';
 
 /// A single point with pressure data in a signature stroke.
 class EdenSignaturePoint {
@@ -39,6 +42,32 @@ class EdenSignatureStroke {
   }
 }
 
+/// The words of an [EdenSignaturePad]'s toolbar, in the app's language.
+///
+/// The defaults are the English the pad has always drawn, so a pad given no
+/// labels is unchanged. The placeholder's words are `placeholderText`, which
+/// already existed.
+class EdenSignaturePadLabels {
+  const EdenSignaturePadLabels({
+    this.undo = 'Undo',
+    this.redo = 'Redo',
+    this.clear = 'Clear',
+    this.penColour = 'Pen colour',
+  });
+
+  /// The undo button's tooltip.
+  final String undo;
+
+  /// The redo button's tooltip.
+  final String redo;
+
+  /// The clear button's tooltip.
+  final String clear;
+
+  /// The tooltip of each pen colour swatch.
+  final String penColour;
+}
+
 /// A signature capture pad for e-signatures.
 ///
 /// Supports touch and pen input with undo/redo, configurable pen color and
@@ -58,6 +87,7 @@ class EdenSignaturePad extends StatefulWidget {
     this.backgroundColor,
     this.borderColor,
     this.onSignatureChanged,
+    this.labels = const EdenSignaturePadLabels(),
   });
 
   /// Strokes to display initially (e.g. for replay / read-only mode).
@@ -90,6 +120,10 @@ class EdenSignaturePad extends StatefulWidget {
 
   /// Called every time the stroke list changes (draw, undo, redo, clear).
   final ValueChanged<List<EdenSignatureStroke>>? onSignatureChanged;
+
+  /// The toolbar's words, in the app's language. The defaults are the current
+  /// English, so the pad is unchanged without them.
+  final EdenSignaturePadLabels labels;
 
   @override
   State<EdenSignaturePad> createState() => _EdenSignaturePadState();
@@ -216,12 +250,23 @@ class _EdenSignaturePadState extends State<EdenSignaturePad> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final bgColor = widget.backgroundColor ??
+    var bgColor = widget.backgroundColor ??
         (isDark ? EdenColors.neutral[900]! : Colors.white);
-    final border = widget.borderColor ??
+    var border = widget.borderColor ??
         (isDark ? EdenColors.neutral[700]! : EdenColors.neutral[300]!);
-    final mutedText =
+    var mutedText =
         isDark ? EdenColors.neutral[500]! : EdenColors.neutral[400]!;
+
+    // Opt-in Eden UI v3 look (eden-ui-flutter#80): a surface with a hairline
+    // and a placeholder that reaches 4.5:1 on it (v2's neutral-400 on white is
+    // 2.5:1). Only the colours; a colour the caller gave still wins.
+    final bool v3 = EdenFieldV3Style.maybeOf(context) != null;
+    if (v3) {
+      final EdenBrandTokens t = context.edenBrandTokens;
+      bgColor = widget.backgroundColor ?? t.surface;
+      border = widget.borderColor ?? t.border;
+      mutedText = t.textSecondary;
+    }
 
     // Resolve pen color for dark mode when using the default.
     if (widget.penColor == null) {
@@ -249,7 +294,7 @@ class _EdenSignaturePadState extends State<EdenSignaturePad> {
             children: [
               // Sign-here line + placeholder
               if (_isEmpty)
-                _buildPlaceholder(theme, mutedText, border),
+                _buildPlaceholder(theme, mutedText, border, v3: v3),
 
               // Canvas
               Positioned.fill(
@@ -285,7 +330,12 @@ class _EdenSignaturePadState extends State<EdenSignaturePad> {
   // Placeholder
   // ---------------------------------------------------------------------------
 
-  Widget _buildPlaceholder(ThemeData theme, Color mutedText, Color lineColor) {
+  Widget _buildPlaceholder(
+    ThemeData theme,
+    Color mutedText,
+    Color lineColor, {
+    bool v3 = false,
+  }) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: EdenSpacing.space8),
@@ -294,10 +344,12 @@ class _EdenSignaturePadState extends State<EdenSignaturePad> {
           children: [
             Text(
               widget.placeholderText,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: mutedText,
-                fontStyle: FontStyle.italic,
-              ),
+              style: v3
+                  ? edenPhoneText(15, FontWeight.w500, mutedText)
+                  : theme.textTheme.bodyMedium?.copyWith(
+                      color: mutedText,
+                      fontStyle: FontStyle.italic,
+                    ),
             ),
             const SizedBox(height: EdenSpacing.space3),
             Container(
@@ -346,14 +398,14 @@ class _EdenSignaturePadState extends State<EdenSignaturePad> {
         children: [
           _PadIconButton(
             icon: Icons.undo_rounded,
-            tooltip: 'Undo',
+            tooltip: widget.labels.undo,
             color: _canUndo ? iconColor : disabledColor,
             onPressed: _canUndo ? _undo : null,
           ),
           const SizedBox(width: EdenSpacing.space1),
           _PadIconButton(
             icon: Icons.redo_rounded,
-            tooltip: 'Redo',
+            tooltip: widget.labels.redo,
             color: _canRedo ? iconColor : disabledColor,
             onPressed: _canRedo ? _redo : null,
           ),
@@ -367,7 +419,7 @@ class _EdenSignaturePadState extends State<EdenSignaturePad> {
           const Spacer(),
           _PadIconButton(
             icon: Icons.delete_outline_rounded,
-            tooltip: 'Clear',
+            tooltip: widget.labels.clear,
             color: _canUndo ? EdenColors.error : disabledColor,
             onPressed: _canUndo ? _clear : null,
           ),
@@ -386,7 +438,7 @@ class _EdenSignaturePadState extends State<EdenSignaturePad> {
     return GestureDetector(
       onTap: () => setState(() => _penColor = color),
       child: Tooltip(
-        message: 'Pen colour',
+        message: widget.labels.penColour,
         child: Container(
           width: 22,
           height: 22,
