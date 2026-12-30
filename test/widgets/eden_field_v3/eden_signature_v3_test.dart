@@ -38,6 +38,7 @@
 //  13. 320 wide at 2.0 text scale with a long error: no overflow
 //  14. the app bar's Clear is 48 tall and 4.5:1 on the app bar in v3 (the
 //      default look's is the theme primary, gold, 2.20:1, and stays so)
+//  15. at 320 wide the Save label wraps between words and never inside one
 //
 // NO NEW USER-FACING STRING: every default is the English the page already
 // drew, and the v3 error line is the same message the SnackBar carried.
@@ -572,6 +573,26 @@ void main() {
         );
       });
     }
+
+    testWidgets(
+      'case 15: at 320 the Save label wraps between words, not in one',
+      (tester) async {
+        // Found by looking at the signature-v3/error-narrow render: "Save
+        // Signature" broke as "Save" / "Signatur" / "e", because the button kept
+        // Material's 24px side padding. 14px bold is 18.2px a line: two lines
+        // (Save / Signature) is under 40, three (a word broken) is not.
+        await _open(tester, _signed(), v3: true, width: 320);
+        final double height = tester
+            .getSize(find.text('Save Signature'))
+            .height;
+        expect(
+          height,
+          lessThan(40),
+          reason: 'Save / Signature, not Signatur / e',
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('case 14b: the default look keeps its gold app bar Clear', (
       tester,
