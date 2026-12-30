@@ -33,9 +33,16 @@ void main() {
   });
 
   test(
-      'registry has exactly 110 stories '
+      'registry has exactly 112 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 61 co-located)', () {
+      '+ 63 co-located)', () {
+    // 110 -> 112: eden-ui-flutter#80's runtime checklist row adds two
+    // `checklist-row` stories, both co-located, each a checklist card on the
+    // page background. `card-390` is the reference card: an unchecked row, a
+    // ticked required row, a row with a trailing meta, a required row not yet
+    // ticked and a ticked row that can no longer be changed; `card-narrow` is
+    // 320 wide with long words, a label that wraps with its marker on the
+    // same line and a meta that ellipsizes.
     // 107 -> 110: eden-ui-flutter#80's opt-in v3 sync indicator adds three
     // `sync-v3` stories, all co-located, each a screen of a tech's sync state
     // under a theme carrying EdenFieldV3Style. `bars-390` is the five status
@@ -131,7 +138,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(110));
+    expect(StoryRegistry.instance.all().length, equals(112));
   });
 
   test('all story ids are unique', () {

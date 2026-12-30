@@ -197,12 +197,40 @@ class AwaitingCIBaseline {
 /// `detail/customer-history`, `list/availability-slots`, `summary/scheduling`)
 /// closed the same way: 34 baselines from the update_goldens dispatch, and
 /// their 34 entries deleted in that commit.
-// EIGHTH window (eden-ui-flutter#80): the three `sync-v3` stories, six
-// baselines, added at the top of the list below on the same terms as the
-// seventh. Registered locally because the goldens cannot be produced off
+// EIGHTH window (eden-ui-flutter#80): the three `sync-v3` stories (six
+// baselines) and the two `checklist-row` stories (four more), added at the top
+// of the list below on the same terms as the seventh. Registered locally because the goldens cannot be produced off
 // Linux, so the entries name them until the update_goldens dispatch commits
 // the PNGs, and are deleted in that same commit.
 const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
+  AwaitingCIBaseline(
+    'checklist-row_card-390.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'checklist-row/card-390 story (light) -- the v3 checklist card at 390: plain, required, meta and disabled rows '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'checklist-row_card-390.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'checklist-row/card-390 story (dark) -- the v3 checklist card at 390: plain, required, meta and disabled rows '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'checklist-row_card-narrow.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'checklist-row/card-narrow story (light) -- the same card at 320 with long words, a wrapping label and an ellipsized meta '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'checklist-row_card-narrow.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'checklist-row/card-narrow story (dark) -- the same card at 320 with long words, a wrapping label and an ellipsized meta '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
   AwaitingCIBaseline(
     'sync-v3_bars-390.light.png',
     'awaiting the CI update_goldens dispatch for the new '
