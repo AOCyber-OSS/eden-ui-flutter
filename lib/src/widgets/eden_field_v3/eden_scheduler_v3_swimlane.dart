@@ -14,6 +14,9 @@ import 'eden_field_v3_style.dart';
 import 'eden_scheduler_v3_lane.dart';
 import 'eden_scheduler_v3_style.dart';
 
+/// The gap under a block.
+const double _kBlockGap = 2;
+
 /// The scheduler's swimlane view in the Eden UI v3 look (eden-ui-flutter#80).
 ///
 /// ```
@@ -528,7 +531,7 @@ class _Cell extends StatelessWidget {
                   children: <Widget>[
                     for (final EdenSchedulerEvent e in events)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
+                        padding: const EdgeInsets.only(bottom: _kBlockGap),
                         child: _Block(
                           event: e,
                           resource: resource,

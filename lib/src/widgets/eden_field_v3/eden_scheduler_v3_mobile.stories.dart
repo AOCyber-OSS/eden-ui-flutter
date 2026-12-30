@@ -67,6 +67,9 @@ final List<EdenStory> edenSchedulerV3MobileStories = <EdenStory>[
   ),
 ];
 
+/// The height the composite is given.
+const double _kBoardHeight = 720;
+
 /// The composite under the v3 theme, on the page background.
 class _MobileBoard extends StatefulWidget {
   const _MobileBoard({required this.view});
@@ -98,7 +101,7 @@ class _MobileBoardState extends State<_MobileBoard> {
         builder: (BuildContext context) => ColoredBox(
           color: context.edenBrandTokens.bg,
           child: SizedBox(
-            height: 720,
+            height: _kBoardHeight,
             child: EdenSchedulerMobileView(
               controller: _controller,
               events: edenV3StoryEvents()

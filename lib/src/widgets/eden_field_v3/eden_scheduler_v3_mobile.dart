@@ -10,6 +10,9 @@ import '../scheduler/scheduler_controller.dart';
 import '../scheduler/scheduler_models.dart';
 import 'eden_field_v3_style.dart';
 
+/// The inset of the selected segment inside its track (the shell's value).
+const double _kTrackInset = 2;
+
 /// The Day / Week / Month strip of the scheduler's mobile composite in the
 /// Eden UI v3 look (eden-ui-flutter#80): the phone shell's mode segments.
 ///
@@ -63,7 +66,7 @@ class EdenSchedulerV3ModeStrip extends StatelessWidget {
           borderRadius: BorderRadius.circular(kEdenControlRadius),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(2),
+          padding: const EdgeInsets.all(_kTrackInset),
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,

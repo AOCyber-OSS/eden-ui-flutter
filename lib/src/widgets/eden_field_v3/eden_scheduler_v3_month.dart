@@ -12,6 +12,15 @@ import 'eden_field_v3_style.dart';
 import 'eden_scheduler_v3_lane.dart';
 import 'eden_scheduler_v3_style.dart';
 
+/// The gap under the day number.
+const double _kNumberGap = 2;
+
+/// The gap under a chip.
+const double _kChipGap = 2;
+
+/// The space round a dot: it is 8 wide, its box 12.
+const double _kDotInset = 2;
+
 /// The scheduler's month view in the Eden UI v3 look (eden-ui-flutter#80).
 ///
 /// ```
@@ -430,7 +439,7 @@ class _DayCell extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           Align(alignment: Alignment.topCenter, child: day),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: _kNumberGap),
                           if (visible.isNotEmpty)
                             dots
                                 ? Wrap(
@@ -449,7 +458,7 @@ class _DayCell extends StatelessWidget {
                                           in visible)
                                         Padding(
                                           padding: const EdgeInsets.only(
-                                            bottom: 2,
+                                            bottom: _kChipGap,
                                           ),
                                           child: _Chip(
                                             event: e,
@@ -645,7 +654,7 @@ class _Dot extends StatelessWidget {
     return Semantics(
       label: 'Event: ${event.title}',
       child: Padding(
-        padding: const EdgeInsets.all(2),
+        padding: const EdgeInsets.all(_kDotInset),
         child: DecoratedBox(
           key: EdenSchedulerV3Month.dotKey(event.id),
           decoration: BoxDecoration(color: lane.edge, shape: BoxShape.circle),

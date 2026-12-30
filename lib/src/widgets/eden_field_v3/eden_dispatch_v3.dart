@@ -14,6 +14,18 @@ import 'eden_scheduler_v3_lane.dart';
 import 'eden_scheduler_v3_status.dart';
 import 'eden_status_label.dart';
 
+/// The height of the Map / AI sheet the two-zone layout opens, as in v2.
+const double _kDrawerHeight = 500;
+
+/// The inset of the selected tab inside its track (the shell's segments).
+const double _kTrackInset = 2;
+
+/// The vertical padding of the count pill beside "Open Work".
+const double _kPillInset = 2;
+
+/// The width of the card that follows a finger while it is dragged, as in v2.
+const double _kFeedbackWidth = 320;
+
 /// The dispatch page in the Eden UI v3 look (eden-ui-flutter#80): a crew board
 /// by lane, and beside it a NEUTRAL column of unassigned work.
 ///
@@ -146,8 +158,10 @@ class EdenDispatchPageV3 extends StatelessWidget {
                     onPressed: () => showModalBottomSheet<void>(
                       context: context,
                       isScrollControlled: true,
-                      builder: (_) =>
-                          SizedBox(height: 500, child: _SideZones(page: page)),
+                      builder: (_) => SizedBox(
+                        height: _kDrawerHeight,
+                        child: _SideZones(page: page),
+                      ),
                     ),
                     // A utility, not the main action: the surface and a
                     // hairline, page text. Not gold, and not the theme's fill.
@@ -269,7 +283,7 @@ class _Tabbed extends StatelessWidget {
                 borderRadius: BorderRadius.circular(kEdenControlRadius),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(2),
+                padding: const EdgeInsets.all(_kTrackInset),
                 child: TabBar(
                   tabs: tabs,
                   indicator: BoxDecoration(
@@ -417,7 +431,9 @@ class _CrewColumn extends StatelessWidget {
               List<dynamic> rejected,
             ) {
               return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: EdenSpacing.space1,
+                ),
                 child: DecoratedBox(
                   key: EdenDispatchPageV3.columnKey(crew.id),
                   decoration: BoxDecoration(
@@ -487,7 +503,7 @@ class _CrewColumn extends StatelessWidget {
                             if (events.isEmpty)
                               Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  vertical: 8,
+                                  vertical: EdenSpacing.space2,
                                 ),
                                 child: Text(
                                   'No scheduled jobs',
@@ -537,7 +553,7 @@ class _Chip extends StatelessWidget {
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: EdenSpacing.space1),
       child: DecoratedBox(
         key: EdenDispatchPageV3.chipKey(event.id),
         decoration: BoxDecoration(
@@ -620,7 +636,7 @@ class _Queue extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: EdenSpacing.space2,
-                      vertical: 2,
+                      vertical: _kPillInset,
                     ),
                     child: Text(
                       '${queue.items.length}',
@@ -656,7 +672,7 @@ class _Queue extends StatelessWidget {
                         feedback: Material(
                           type: MaterialType.transparency,
                           child: SizedBox(
-                            width: 320,
+                            width: _kFeedbackWidth,
                             child: _Card(item: item, onTap: () {}),
                           ),
                         ),
@@ -868,7 +884,7 @@ class _Card extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: EdenSpacing.space3,
-        vertical: 4,
+        vertical: EdenSpacing.space1,
       ),
       child: DecoratedBox(
         key: EdenDispatchPageV3.cardKey(item.id),

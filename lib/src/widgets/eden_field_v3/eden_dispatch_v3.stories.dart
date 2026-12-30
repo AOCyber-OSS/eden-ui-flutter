@@ -84,26 +84,29 @@ final List<EdenStory> edenDispatchV3Stories = <EdenStory>[
   ),
 ];
 
+/// The height the page is given.
+const double _kBoardHeight = 760;
+
 DateTime _at(int h, [int m = 0]) => DateTime(2026, 5, 18, h, m);
 
-const List<EdenSchedulerResource> _crews = <EdenSchedulerResource>[
+final List<EdenSchedulerResource> _crews = <EdenSchedulerResource>[
   EdenSchedulerResource(
     id: 'crew-a',
     name: 'Crew A',
-    color: Color(0xFF4D7C0F),
-    crew: <String>['Bob T.', 'Sue M.'],
+    color: kEdenFieldLanePalette[0],
+    crew: const <String>['Bob T.', 'Sue M.'],
   ),
   EdenSchedulerResource(
     id: 'crew-b',
     name: 'Crew B',
-    color: Color(0xFF1D4ED8),
-    crew: <String>['Mike K.'],
+    color: kEdenFieldLanePalette[1],
+    crew: const <String>['Mike K.'],
   ),
   EdenSchedulerResource(
     id: 'crew-c',
     name: 'Crew C',
-    color: Color(0xFFB45309),
-    crew: <String>['Sarah W.', 'Tom L.'],
+    color: kEdenFieldLanePalette[2],
+    crew: const <String>['Sarah W.', 'Tom L.'],
   ),
 ];
 
@@ -220,7 +223,7 @@ class _DispatchBoardState extends State<_DispatchBoard> {
           return ColoredBox(
             color: t.bg,
             child: SizedBox(
-              height: 760,
+              height: _kBoardHeight,
               child: EdenDispatchPage(
                 data: EdenDispatchData(
                   scheduler: EdenDispatchSchedulerSlot(

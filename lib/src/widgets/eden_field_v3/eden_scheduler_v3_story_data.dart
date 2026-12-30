@@ -8,8 +8,6 @@
 // kEdenFieldLanePalette stands in for the colour each truck is served with.
 library;
 
-import 'package:flutter/material.dart';
-
 import '../../theme/brand/eden_field_tokens.dart';
 import '../scheduler/scheduler_models.dart';
 
@@ -22,21 +20,21 @@ DateTime edenV3StoryAt(int day, int hour, [int minute = 0]) =>
 
 /// The trucks: lane-1 green, then two lanes the library has no hand-picked
 /// tint for.
-const List<EdenSchedulerResource> kEdenV3StoryTrucks = <EdenSchedulerResource>[
+final List<EdenSchedulerResource> kEdenV3StoryTrucks = <EdenSchedulerResource>[
   EdenSchedulerResource(
     id: 'truck-1',
     name: 'Truck 1',
-    color: Color(0xFF4D7C0F),
+    color: kEdenFieldLanePalette[0],
   ),
   EdenSchedulerResource(
     id: 'truck-2',
     name: 'Truck 2',
-    color: Color(0xFF1D4ED8),
+    color: kEdenFieldLanePalette[1],
   ),
   EdenSchedulerResource(
     id: 'truck-3',
     name: 'Truck 3',
-    color: Color(0xFFB45309),
+    color: kEdenFieldLanePalette[2],
   ),
 ];
 
