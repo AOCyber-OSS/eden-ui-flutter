@@ -15,4 +15,5 @@ export 'eden_scheduler_v3_list.dart';
 export 'eden_scheduler_v3_mobile.dart';
 export 'eden_scheduler_v3_month.dart';
 export 'eden_scheduler_v3_style.dart';
+export 'eden_scheduler_v3_swimlane.dart';
 export 'eden_undo_row.dart';

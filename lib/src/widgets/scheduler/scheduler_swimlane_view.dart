@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
 import '../../tokens/spacing.dart';
+import '../eden_field_v3/eden_scheduler_v3_style.dart';
+import '../eden_field_v3/eden_scheduler_v3_swimlane.dart';
 import 'scheduler_controller.dart';
 import 'scheduler_models.dart';
 import 'scheduler_time_math.dart';
@@ -113,6 +115,24 @@ class _EdenSchedulerSwimlaneViewState extends State<EdenSchedulerSwimlaneView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    // Opt-in v3 (eden-ui-flutter#80): a theme that carries the extension gets
+    // the v3 swimlane, with this view's own sorting and day range. Without
+    // one, everything below is the v2 view, untouched.
+    final v3 = theme.extension<EdenSchedulerV3Style>();
+    if (v3 != null) {
+      return EdenSchedulerV3Swimlane(
+        resources: _sortedResources(),
+        days: _days(),
+        today: _today,
+        events: widget.events,
+        availabilityBlocks: widget.availabilityBlocks,
+        minWidth: widget.minWidth,
+        onEventTap: widget.onEventTap,
+        onSwitchToMobile: widget.onSwitchToMobile,
+        style: v3,
+      );
+    }
 
     return LayoutBuilder(
       builder: (context, c) {

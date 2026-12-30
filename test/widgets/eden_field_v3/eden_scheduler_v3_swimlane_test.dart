@@ -165,7 +165,7 @@ void main() {
   ) async {
     await _pump(tester, _swimlane(), v3: true);
 
-    final EdenBrandTokens t = EdenBrandTokens.aoLight;
+    const EdenBrandTokens t = EdenBrandTokens.aoLight;
     for (final String id in <String>['r1', 'r2', 'r3']) {
       expect(tester.getSize(_header(id)).height, greaterThanOrEqualTo(48));
       expect(tester.getSize(_header(id)).width, greaterThanOrEqualTo(48));
@@ -197,7 +197,7 @@ void main() {
   testWidgets('W3: a block is a lane tint with a 4px edge', (tester) async {
     await _pump(tester, _swimlane(), v3: true);
 
-    final EdenBrandTokens t = EdenBrandTokens.aoLight;
+    const EdenBrandTokens t = EdenBrandTokens.aoLight;
     final BoxDecoration own = _decoration(tester, _block('own', 'r1'));
     expect(own.color, const Color(0xFFEEF4E5));
     final Border ownBorder = own.border! as Border;
@@ -263,7 +263,7 @@ void main() {
   ) async {
     await _pump(tester, _swimlane(), v3: true);
 
-    final EdenBrandTokens t = EdenBrandTokens.aoLight;
+    const EdenBrandTokens t = EdenBrandTokens.aoLight;
     expect(_decoration(tester, _row(16)).color, edenNeutralSelectedFill(t));
     expect(_decoration(tester, _row(17)).color, isNull);
     final TextStyle today = tester
@@ -365,10 +365,15 @@ void main() {
     );
     expect(msg.style!.fontFamily, kEdenSansFamilyResolved);
     final Finder button = find.text('Switch to mobile view');
+    final Finder filled = find.ancestor(
+      of: button,
+      matching: find.byType(FilledButton),
+    );
+    // The button as drawn, not the padded tap target around it.
     expect(
       tester
           .getSize(
-            find.ancestor(of: button, matching: find.byType(FilledButton)),
+            find.descendant(of: filled, matching: find.byType(Material)).first,
           )
           .height,
       greaterThanOrEqualTo(48),
