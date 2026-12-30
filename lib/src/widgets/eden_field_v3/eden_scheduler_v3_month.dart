@@ -240,7 +240,8 @@ class EdenSchedulerV3Month extends StatelessWidget {
     final DateTime date = DateTime(focusedDate.year, focusedDate.month, dayNum);
     return _DayCell(
       date: date,
-      isToday: date == today,
+      // By date: the mobile composite passes `clock()` with its time of day.
+      isToday: date == DateTime(today.year, today.month, today.day),
       isSelected: date == focusedDate,
       events: eventsByDate[_dateKey(date)] ?? const <EdenSchedulerEvent>[],
       maxEventsPerCell: maxEventsPerCell,
