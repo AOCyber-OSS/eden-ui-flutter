@@ -124,9 +124,8 @@ Future<void> _pump(
       darkTheme: themed(EdenTheme.dark()),
       themeMode: mode == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
       builder: (BuildContext context, Widget? app) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: app!,
       ),
       home: Scaffold(
@@ -181,7 +180,9 @@ void main() {
         final Decoration? d = w.decoration;
         if (d is! BoxDecoration) return false;
         final BoxBorder? b = d.border;
-        return b is Border && b.left.width == 2 && w.constraints?.maxHeight == 16;
+        return b is Border &&
+            b.left.width == 2 &&
+            w.constraints?.maxHeight == 16;
       });
       expect(v2Chip, findsOneWidget);
     });
@@ -217,7 +218,7 @@ void main() {
     ) async {
       await _pump(tester, _month(), v3: true);
 
-      final EdenBrandTokens t = EdenBrandTokens.aoLight;
+      const EdenBrandTokens t = EdenBrandTokens.aoLight;
       expect(_todayMark(), findsOneWidget);
       final BoxDecoration d = _decoration(tester, _todayMark());
       expect(d.color, t.text);
@@ -242,7 +243,7 @@ void main() {
     ) async {
       await _pump(tester, _month(), v3: true);
 
-      final EdenBrandTokens t = EdenBrandTokens.aoLight;
+      const EdenBrandTokens t = EdenBrandTokens.aoLight;
       expect(_decoration(tester, _cell(20)).color, edenNeutralSelectedFill(t));
       expect(_decoration(tester, _cell(19)).color, isNull);
       expect(_decoration(tester, _cell(21)).color, isNull);
@@ -263,7 +264,7 @@ void main() {
         v3: true,
       );
 
-      final EdenBrandTokens t = EdenBrandTokens.aoLight;
+      const EdenBrandTokens t = EdenBrandTokens.aoLight;
       final BoxDecoration one = _decoration(tester, _chip('one'));
       expect(one.color, const Color(0xFFEEF4E5));
       final Border oneBorder = one.border! as Border;
@@ -353,14 +354,8 @@ void main() {
       );
 
       expect(_chip('one'), findsNothing);
-      expect(
-        _decoration(tester, _dot('one')).color,
-        _lane1,
-      );
-      expect(
-        _decoration(tester, _dot('none')).color,
-        const Color(0xFF78716C),
-      );
+      expect(_decoration(tester, _dot('one')).color, _lane1);
+      expect(_decoration(tester, _dot('none')).color, const Color(0xFF78716C));
       expect(_decoration(tester, _dot('one')).shape, BoxShape.circle);
     });
   });
@@ -487,7 +482,7 @@ void main() {
         height: 800,
       );
 
-      final EdenBrandTokens t = EdenBrandTokens.aoLight;
+      const EdenBrandTokens t = EdenBrandTokens.aoLight;
       final Text more = tester.widget<Text>(find.text('+2 more'));
       expect(more.style!.color, t.accentText);
       expect(more.style!.fontFamily, kEdenSansFamilyResolved);
@@ -547,7 +542,8 @@ void main() {
         _month(
           events: <EdenSchedulerEvent>[
             _event('one', 'Replace heater', 15, color: _lane1),
-            for (int i = 0; i < 5; i++) _event('m$i', 'Job $i', 21, hour: 8 + i),
+            for (int i = 0; i < 5; i++)
+              _event('m$i', 'Job $i', 21, hour: 8 + i),
           ],
         ),
         v3: true,
@@ -611,7 +607,7 @@ void main() {
     ) async {
       await _pump(tester, _month(), v3: true, mode: Brightness.dark);
 
-      final EdenBrandTokens t = EdenBrandTokens.aoDark;
+      const EdenBrandTokens t = EdenBrandTokens.aoDark;
       expect(
         tester
             .widget<Text>(

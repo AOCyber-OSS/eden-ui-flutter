@@ -10,5 +10,7 @@ export 'eden_checklist_row.dart';
 export 'eden_field_v3_style.dart';
 export 'eden_status_label.dart';
 export 'eden_scheduler_v3_block.dart';
+export 'eden_scheduler_v3_lane.dart';
+export 'eden_scheduler_v3_month.dart';
 export 'eden_scheduler_v3_style.dart';
 export 'eden_undo_row.dart';
