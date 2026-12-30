@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../tokens/colors.dart';
 import '../../tokens/spacing.dart';
+import '../eden_field_v3/eden_scheduler_v3_list.dart';
+import '../eden_field_v3/eden_scheduler_v3_style.dart';
 import 'scheduler_controller.dart';
 import 'scheduler_models.dart';
 import 'scheduler_time_math.dart';
@@ -110,6 +112,19 @@ class _EdenSchedulerListViewState extends State<EdenSchedulerListView> {
       return true;
     }).toList()
       ..sort((a, b) => a.start.compareTo(b.start));
+
+    // Opt-in v3 (eden-ui-flutter#80): a theme that carries the extension gets
+    // the v3 rows for exactly the events the v2 rows would list. Without one,
+    // everything below is the v2 view, untouched.
+    final v3 = theme.extension<EdenSchedulerV3Style>();
+    if (v3 != null) {
+      return EdenSchedulerV3List(
+        events: filtered,
+        today: _today,
+        onEventTap: widget.onEventTap,
+        style: v3,
+      );
+    }
 
     if (filtered.isEmpty) {
       return Center(

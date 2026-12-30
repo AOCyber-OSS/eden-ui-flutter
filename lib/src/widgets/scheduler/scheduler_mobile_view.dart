@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../tokens/spacing.dart';
+import '../eden_field_v3/eden_scheduler_v3_mobile.dart';
+import '../eden_field_v3/eden_scheduler_v3_style.dart';
 import '../eden_scheduler.dart';
 import 'scheduler_controller.dart';
 import 'scheduler_day_view.dart';
@@ -162,6 +164,10 @@ class _ModeTabStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opt-in v3 (eden-ui-flutter#80): the shell's mode segments.
+    if (Theme.of(context).extension<EdenSchedulerV3Style>() != null) {
+      return EdenSchedulerV3ModeStrip(controller: controller);
+    }
     final theme = Theme.of(context);
     const modes = [
       EdenSchedulerView.day,
@@ -228,6 +234,13 @@ class EdenSchedulerResourceChipStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opt-in v3 (eden-ui-flutter#80): 48px lane chips.
+    if (Theme.of(context).extension<EdenSchedulerV3Style>() != null) {
+      return EdenSchedulerV3ResourceStrip(
+        controller: controller,
+        resources: resources,
+      );
+    }
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {

@@ -29,6 +29,8 @@
 //   L10. NO NEW WORDS: only the v2 headers, titles, the clock, locations,
 //       assignees and the status words
 //   L11. dark: title is the dark text, the muted lines hold 4.5:1 on the page
+//   L12. at a 0.8 text scale the content alone is under 48 and the row still
+//        is not (the minimum binds; found by a mutation that dropped it to 36)
 //
 //   mobile composite
 //   M1. no extension: the v2 tab strip (primary tint) and FilterChips
@@ -150,9 +152,8 @@ Future<void> _pump(
       darkTheme: themed(EdenTheme.dark()),
       themeMode: mode == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
       builder: (BuildContext context, Widget? app) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: app!,
       ),
       home: Scaffold(
@@ -215,10 +216,7 @@ void main() {
     ) async {
       await _pump(tester, _list(), v3: true);
 
-      expect(
-        tester.getSize(_row('a')).height,
-        greaterThanOrEqualTo(48),
-      );
+      expect(tester.getSize(_row('a')).height, greaterThanOrEqualTo(48));
       final TextStyle title = tester
           .widget<Text>(find.text('Replace water heater'))
           .style!;
@@ -340,13 +338,7 @@ void main() {
 
     for (final double width in <double>[360, 1024]) {
       testWidgets('L9: 2.0 text scale at $width, no overflow', (tester) async {
-        await _pump(
-          tester,
-          _list(),
-          v3: true,
-          width: width,
-          textScale: 2.0,
-        );
+        await _pump(tester, _list(), v3: true, width: width, textScale: 2.0);
 
         expect(tester.takeException(), isNull);
         expect(tester.getSize(_row('a')).height, greaterThanOrEqualTo(48));
@@ -382,12 +374,23 @@ void main() {
       );
       for (final String s in <String>['9:00 AM – 10:30 AM', 'Oak St', 'Dana']) {
         expect(
-          edenContrastRatio(tester.widget<Text>(find.text(s)).style!.color!, t.bg),
+          edenContrastRatio(
+            tester.widget<Text>(find.text(s)).style!.color!,
+            t.bg,
+          ),
           greaterThanOrEqualTo(4.5),
           reason: s,
         );
       }
     });
+  });
+
+  testWidgets('L12: at 0.8 text scale a row is still 48 tall', (tester) async {
+    await _pump(tester, _list(), v3: true, textScale: 0.8);
+
+    for (final String id in <String>['b', 'c', 'f']) {
+      expect(tester.getSize(_row(id)).height, 48, reason: id);
+    }
   });
 
   group('mobile composite', () {
@@ -411,7 +414,7 @@ void main() {
       final EdenSchedulerController c = _controller(EdenSchedulerView.day);
       await _pump(tester, _mobile(c), v3: true);
 
-      final EdenBrandTokens t = EdenBrandTokens.aoLight;
+      const EdenBrandTokens t = EdenBrandTokens.aoLight;
       for (final String m in <String>['day', 'week', 'month']) {
         expect(tester.getSize(_segment(m)).height, greaterThanOrEqualTo(48));
         expect(tester.getSize(_segment(m)).width, greaterThanOrEqualTo(48));
@@ -424,7 +427,10 @@ void main() {
         tester.widget<Material>(_segment('day')).color,
         isNot(EdenTheme.light().colorScheme.primary.withValues(alpha: 0.12)),
       );
-      expect(tester.widget<Material>(_segment('week')).color, Colors.transparent);
+      expect(
+        tester.widget<Material>(_segment('week')).color,
+        Colors.transparent,
+      );
       final TextStyle on = tester.widget<Text>(find.text('Day')).style!;
       expect(on.fontFamily, kEdenSansFamilyResolved);
       expect(on.fontWeight, FontWeight.w700);
@@ -437,10 +443,7 @@ void main() {
       final SemanticsNode node = tester.getSemantics(
         find.bySemanticsLabel(RegExp(r'^Day')),
       );
-      expect(
-        node.getSemanticsData().flagsCollection.isSelected.name,
-        'isTrue',
-      );
+      expect(node.getSemanticsData().flagsCollection.isSelected.name, 'isTrue');
 
       await tester.tap(find.text('Week'));
       await tester.pump();
@@ -458,7 +461,7 @@ void main() {
       final EdenSchedulerController c = _controller(EdenSchedulerView.day);
       await _pump(tester, _mobile(c), v3: true);
 
-      final EdenBrandTokens t = EdenBrandTokens.aoLight;
+      const EdenBrandTokens t = EdenBrandTokens.aoLight;
       for (final String id in <String>['r1', 'r2', 'r3']) {
         expect(tester.getSize(_chip(id)).height, greaterThanOrEqualTo(48));
       }
@@ -474,7 +477,10 @@ void main() {
       await tester.tap(_chip('r2'));
       await tester.pump();
       expect(c.selectedResources, <String>{'r2'});
-      expect(tester.widget<Material>(_chip('r2')).color, edenNeutralSelectedFill(t));
+      expect(
+        tester.widget<Material>(_chip('r2')).color,
+        edenNeutralSelectedFill(t),
+      );
       expect(
         find.descendant(of: _chip('r2'), matching: find.byIcon(Icons.check)),
         findsOneWidget,
@@ -517,7 +523,10 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expect(tester.getSize(_segment('month')).height, greaterThanOrEqualTo(48));
+      expect(
+        tester.getSize(_segment('month')).height,
+        greaterThanOrEqualTo(48),
+      );
     });
 
     testWidgets('M6: no new words', (tester) async {
