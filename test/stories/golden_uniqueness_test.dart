@@ -197,16 +197,13 @@ class AwaitingCIBaseline {
 /// `detail/customer-history`, `list/availability-slots`, `summary/scheduling`)
 /// closed the same way: 34 baselines from the update_goldens dispatch, and
 /// their 34 entries deleted in that commit.
-// EIGHTH window (eden-ui-flutter#80): the three `sync-v3` stories (six
-// baselines), the two `checklist-row` stories (four more) and the three
-// `signature-v3` stories (six more), added at the top of the list below on the
-// same terms as the seventh. Registered locally because the goldens cannot be produced off
-// Linux, so the entries name them until the update_goldens dispatch commits
-// the PNGs, and are deleted in that same commit.
+/// The eighth window (eden-ui-flutter#80 batch 1: `sync-v3`, `checklist-row`,
+/// `signature-v3`) closed the same way: 16 baselines from the update_goldens
+/// dispatch, and their 16 entries deleted in that commit.
 // NINTH window (eden-ui-flutter#80, batch 2): the opt-in v3 scheduler views
 // (`scheduler-v3-month`, `scheduler-v3-list`, `scheduler-v3-mobile`,
 // `scheduler-v3-swimlane`) and the v3 dispatch page (`dispatch-v3`), added at
-// the top of the list below, ABOVE the eighth window's entries, which are left
+// the top of the list below, above where the eighth window's entries were (that window closed on main),
 // as they are. Registered locally because the goldens cannot be produced off
 // Linux, so the entries name them until the update_goldens dispatch commits
 // the PNGs, and are deleted in that same commit.
@@ -376,118 +373,6 @@ const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
     'scheduler-v3-month_phone.dark.png',
     'awaiting the CI update_goldens dispatch for the new '
         'scheduler-v3-month/phone story (dark) -- the v3 month view at 390, lane dots in 48px cells '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'signature-v3_page-390.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'signature-v3/page-390 story (light) -- the v3 signature capture page, signed, at 390 '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'signature-v3_page-390.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'signature-v3/page-390 story (dark) -- the v3 signature capture page, signed, at 390 '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'signature-v3_error-390.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'signature-v3/error-390 story (light) -- the v3 capture page with the inline error under the pad at 390 '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'signature-v3_error-390.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'signature-v3/error-390 story (dark) -- the v3 capture page with the inline error under the pad at 390 '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'signature-v3_error-narrow.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'signature-v3/error-narrow story (light) -- the same inline error at 320 with a long message that wraps '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'signature-v3_error-narrow.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'signature-v3/error-narrow story (dark) -- the same inline error at 320 with a long message that wraps '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'checklist-row_card-390.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'checklist-row/card-390 story (light) -- the v3 checklist card at 390: plain, required, meta and disabled rows '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'checklist-row_card-390.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'checklist-row/card-390 story (dark) -- the v3 checklist card at 390: plain, required, meta and disabled rows '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'checklist-row_card-narrow.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'checklist-row/card-narrow story (light) -- the same card at 320 with long words, a wrapping label and an ellipsized meta '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'checklist-row_card-narrow.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'checklist-row/card-narrow story (dark) -- the same card at 320 with long words, a wrapping label and an ellipsized meta '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'sync-v3_bars-390.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'sync-v3/bars-390 story (light) -- the five v3 sync status bars with the stale warning and both offline badges at 390 '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'sync-v3_bars-390.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'sync-v3/bars-390 story (dark) -- the five v3 sync status bars with the stale warning and both offline badges at 390 '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'sync-v3_conflict-390.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'sync-v3/conflict-390 story (light) -- the v3 conflict card with its three buttons and the two progress indicators at 390 '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'sync-v3_conflict-390.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'sync-v3/conflict-390 story (dark) -- the v3 conflict card with its three buttons and the two progress indicators at 390 '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'sync-v3_queue-narrow.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'sync-v3/queue-narrow story (light) -- the v3 sync queue and the conflict card at 320, where the buttons wrap '
-        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
-        'lands the PNG.',
-  ),
-  AwaitingCIBaseline(
-    'sync-v3_queue-narrow.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'sync-v3/queue-narrow story (dark) -- the v3 sync queue and the conflict card at 320, where the buttons wrap '
         '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
         'lands the PNG.',
   ),
