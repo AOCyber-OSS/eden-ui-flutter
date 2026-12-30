@@ -17,6 +17,34 @@ import '../../../test_support/ui_oracle/story_harness.dart';
 void main() {
   setUp(ensureStoriesRegistered);
 
+  testWidgets('v3-primitives/banners — light — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/banners'),
+        themeMode: ThemeMode.light,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/banners — light — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/banners'),
+        themeMode: ThemeMode.light,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/banners — dark — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/banners'),
+        themeMode: ThemeMode.dark,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/banners — dark — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/banners'),
+        themeMode: ThemeMode.dark,
+        width: 390);
+  }, skip: kGoldenSkip);
+
   testWidgets('v3-primitives/buttons — light — expectUiSane', (tester) async {
     await expectStorySane(tester, storyById('v3-primitives/buttons'),
         themeMode: ThemeMode.light,
@@ -97,6 +125,34 @@ void main() {
   testWidgets('v3-primitives/icon-buttons — dark — golden$kGoldenSkipSuffix',
       (tester) async {
     await expectStoryGolden(tester, storyById('v3-primitives/icon-buttons'),
+        themeMode: ThemeMode.dark,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/list-rows — light — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/list-rows'),
+        themeMode: ThemeMode.light,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/list-rows — light — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/list-rows'),
+        themeMode: ThemeMode.light,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/list-rows — dark — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/list-rows'),
+        themeMode: ThemeMode.dark,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/list-rows — dark — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/list-rows'),
         themeMode: ThemeMode.dark,
         width: 390);
   }, skip: kGoldenSkip);

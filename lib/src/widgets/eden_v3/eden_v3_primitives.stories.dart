@@ -8,12 +8,16 @@
 //   v3-primitives/icon-buttons  bordered and ghost, enabled and disabled
 //   v3-primitives/cards       a title card, a title + subtitle card and a
 //                             card with its own child, at 390
+//   v3-primitives/banners     default, late and blocker banners, one with an
+//                             action and one dismissible, at 390
+//   v3-primitives/list-rows   rows with v3 avatars, status labels, a selected
+//                             row and a long name, at 390
 //
 // Each story opts its own subtree in with `EdenUiV3Style.attachTo`, which is
 // how an app opts a screen in. The words are this fixture's: the widgets own
 // none.
 //
-// GOLDENS are generated and compared in CI on Linux only; the six baselines
+// GOLDENS are generated and compared in CI on Linux only; new baselines
 // are awaited in `kAwaitingCIBaseline` until the update_goldens dispatch
 // lands them.
 
@@ -22,7 +26,12 @@ import 'package:flutter/material.dart';
 import '../../../dev_app/registry/eden_story.dart';
 import '../../a11y/eden_input_modality.dart';
 import '../eden_button.dart';
+import '../eden_avatar.dart';
+import '../eden_banner.dart';
 import '../eden_card.dart';
+import '../../theme/brand/eden_field_tokens.dart';
+import '../eden_field_v3/eden_status_label.dart';
+import 'eden_list_row.dart';
 import 'eden_icon_button.dart';
 import 'eden_ui_v3_style.dart';
 
@@ -58,6 +67,26 @@ final List<EdenStory> edenV3PrimitivesStories = <EdenStory>[
     inputModality: EdenInputModality.touch,
     viewportWidth: 390,
     build: (BuildContext context, _) => const _V3(child: _Cards()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/banners',
+    component: 'v3-primitives',
+    name: 'v3 banners',
+    icon: Icons.info_outline,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _Banners()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/list-rows',
+    component: 'v3-primitives',
+    name: 'v3 list rows with avatars',
+    icon: Icons.list,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _Rows()),
   ),
 ];
 
@@ -180,6 +209,89 @@ class _Cards extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    ],
+  );
+}
+
+class _Banners extends StatelessWidget {
+  const _Banners();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      EdenBanner(
+        message: 'Working offline. 3 changes waiting.',
+        dismissible: false,
+        actionLabel: 'View',
+        onAction: _noop,
+      ),
+      SizedBox(height: 12),
+      EdenBanner(
+        message: 'Running 20 minutes late to Riverside Dental',
+        variant: EdenBannerVariant.warning,
+        dismissible: false,
+      ),
+      SizedBox(height: 12),
+      EdenBanner(
+        message: 'Gate code missing for 14 Elm St',
+        variant: EdenBannerVariant.danger,
+        dismissible: false,
+      ),
+      SizedBox(height: 12),
+      EdenBanner(
+        message: 'All changes synced',
+        variant: EdenBannerVariant.success,
+        onDismiss: _noop,
+      ),
+    ],
+  );
+}
+
+class _Rows extends StatelessWidget {
+  const _Rows();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      EdenListRow(
+        leading: EdenAvatar(initials: 'MR'),
+        title: 'Maria Ruiz',
+        subtitle: 'Furnace tune-up, 9:00',
+        trailing: EdenStatusLabel(
+          status: EdenFieldStatus.inProgress,
+          label: 'On site',
+        ),
+        onTap: _noop,
+      ),
+      EdenListRow(
+        leading: EdenAvatar(initials: 'JT', status: EdenAvatarStatus.online),
+        title: 'Jordan Tate',
+        subtitle: 'Water heater install, 11:30',
+        trailing: EdenStatusLabel(
+          status: EdenFieldStatus.scheduled,
+          label: 'Scheduled',
+        ),
+        selected: true,
+        onTap: _noop,
+      ),
+      EdenListRow(
+        leading: EdenAvatar(initials: 'AK', size: EdenAvatarSize.sm),
+        title: 'Riverside Dental Associates of Greater Portland, second floor',
+        subtitle: 'Annual inspection',
+        trailing: Icon(Icons.chevron_right),
+        onTap: _noop,
+      ),
+      EdenListRow(
+        title: 'No crew assigned',
+        subtitle: 'Drain cleaning, 2:00',
+        trailing: EdenStatusLabel(
+          status: EdenFieldStatus.urgent,
+          label: 'Needs crew',
+        ),
+        divider: false,
       ),
     ],
   );
