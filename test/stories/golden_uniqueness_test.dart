@@ -212,6 +212,48 @@ class AwaitingCIBaseline {
 // the PNGs, and are deleted in that same commit.
 const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
   AwaitingCIBaseline(
+    'scheduler-v3-swimlane_week.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-swimlane/week story (light) -- the v3 swimlane at 1280, lane blocks and availability '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3-swimlane_week.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-swimlane/week story (dark) -- the v3 swimlane at 1280, lane blocks and availability '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3-swimlane_busy.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-swimlane/busy story (light) -- the v3 swimlane at 1280, a busy day whose row grows '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3-swimlane_busy.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-swimlane/busy story (dark) -- the v3 swimlane at 1280, a busy day whose row grows '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3-swimlane_fallback.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-swimlane/fallback story (light) -- the v3 swimlane under 1200, the width message and its one gold action '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3-swimlane_fallback.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-swimlane/fallback story (dark) -- the v3 swimlane under 1200, the width message and its one gold action '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
     'scheduler-v3-list_phone.light.png',
     'awaiting the CI update_goldens dispatch for the new '
         'scheduler-v3-list/phone story (light) -- the v3 list view at 390, 48px rows with lane edge and status '

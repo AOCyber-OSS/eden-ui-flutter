@@ -22,6 +22,7 @@ import '../../src/widgets/eden_field_v3/eden_scheduler_v3.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_scheduler_v3_list.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_scheduler_v3_mobile.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_scheduler_v3_month.stories.dart';
+import '../../src/widgets/eden_field_v3/eden_scheduler_v3_swimlane.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_signature_v3.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_status_label.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_sync_v3.stories.dart';
@@ -76,6 +77,9 @@ void registerGeneratedStories() {
     registry.register(s);
   }
   for (final s in edenSchedulerV3MonthStories) {
+    registry.register(s);
+  }
+  for (final s in edenSchedulerV3SwimlaneStories) {
     registry.register(s);
   }
   for (final s in edenSignatureV3Stories) {
