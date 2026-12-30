@@ -89,7 +89,7 @@
     "status_line": false
   },
   "model_profile": "balanced",
-  "devflow": {
+  "aoforge": {
     "version": "2.13.2",
     "migrations_applied": [
       "0001",
