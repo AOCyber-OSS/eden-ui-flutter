@@ -36,6 +36,8 @@
 //  12. v3 behaviour is unchanged: Save pops with the result, and with no
 //      strokes Save is disabled
 //  13. 320 wide at 2.0 text scale with a long error: no overflow
+//  14. the app bar's Clear is 48 tall and 4.5:1 on the app bar in v3 (the
+//      default look's is the theme primary, gold, 2.20:1, and stays so)
 //
 // NO NEW USER-FACING STRING: every default is the English the page already
 // drew, and the v3 error line is the same message the SnackBar carried.
@@ -542,6 +544,47 @@ void main() {
         expect(save.onPressed, isNull);
       },
     );
+
+    for (final Brightness mode in Brightness.values) {
+      testWidgets('case 14: the app bar Clear is 4.5:1 and 48 in ${mode.name}', (
+        tester,
+      ) async {
+        // Found by running the signature-v3/page-390 story through the oracle:
+        // the app bar's Clear is a TextButton in the theme primary, which is
+        // AO gold, 2.20:1 on a white app bar.
+        await _open(tester, _signed(), v3: true, mode: mode);
+
+        final Finder clear = find.widgetWithText(TextButton, 'Clear');
+        expect(tester.getSize(clear).height, greaterThanOrEqualTo(48));
+        final TextButton button = tester.widget(clear);
+        final Color ink = button.style!.foregroundColor!.resolve(
+          <WidgetState>{},
+        )!;
+        final Color bar = Theme.of(tester.element(find.byType(AppBar)))
+            .colorScheme
+            .surface;
+        expect(edenContrastRatio(ink, bar), greaterThanOrEqualTo(4.5));
+        expect(
+          tester
+              .widget<Text>(
+                find.descendant(of: clear, matching: find.byType(Text)),
+              )
+              .style!
+              .fontFamily,
+          kEdenSansFamilyResolved,
+        );
+      });
+    }
+
+    testWidgets('case 14b: the default look keeps its gold app bar Clear', (
+      tester,
+    ) async {
+      await _open(tester, _signed());
+      final TextButton button = tester.widget(
+        find.widgetWithText(TextButton, 'Clear'),
+      );
+      expect(button.style, isNull);
+    });
 
     testWidgets(
       'case 13: 320 wide at 2.0 scale with a long error, no overflow',
