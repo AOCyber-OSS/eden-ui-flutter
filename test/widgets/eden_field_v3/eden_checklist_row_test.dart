@@ -43,7 +43,7 @@
 // NO USER-FACING STRING LIVES IN THE WIDGET: the words below are the test's.
 library;
 
-import 'dart:ui' show Tristate;
+import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
 import 'package:flutter/material.dart';
@@ -79,6 +79,13 @@ BoxDecoration _boxDecoration(WidgetTester tester) =>
 
 /// The plain text of the label line: a `Text.rich` is one widget.
 Finder _line(String plain) => find.text(plain, findRichText: true);
+
+/// The TextSpan the row built for the label line. `Text.rich` wraps it in a
+/// span of the ambient default style, which is not the row's to assert on.
+TextSpan _labelSpan(WidgetTester tester, String plain) {
+  final RichText rich = tester.widget<RichText>(_line(plain));
+  return (rich.text as TextSpan).children!.single as TextSpan;
+}
 
 void main() {
   testWidgets('case 1: draws the label, and no other text without extras', (
@@ -169,10 +176,10 @@ void main() {
     expect(tester.widget<InkWell>(find.byKey(_rowKey)).onTap, isNull);
 
     final EdenBrandTokens t = _tokens(Brightness.light);
-    final RichText text = tester.widget<RichText>(
-      _line('Evaporator fan check'),
+    expect(
+      _labelSpan(tester, 'Evaporator fan check').style!.color,
+      t.textMuted,
     );
-    expect(text.text.style!.color, t.textMuted);
     // A checked box still shows its check.
     expect(find.byIcon(Icons.check), findsOneWidget);
 
@@ -247,10 +254,10 @@ void main() {
       final Color meta = tester.widget<Text>(find.text('4 min')).style!.color!;
       expect(edenContrastRatio(meta, t.surface), greaterThanOrEqualTo(4.5));
 
-      final RichText text = tester.widget<RichText>(
-        _line('Evaporator fan check · Required'),
+      final TextSpan root = _labelSpan(
+        tester,
+        'Evaporator fan check · Required',
       );
-      final TextSpan root = text.text as TextSpan;
       final TextSpan marker = root.children!.last as TextSpan;
       expect(marker.text, 'Required');
       final Color ink = marker.style!.color!;
@@ -268,10 +275,7 @@ void main() {
       width: 390,
     );
 
-    final RichText text = tester.widget<RichText>(
-      _line('Evaporator fan check · Required'),
-    );
-    final TextSpan root = text.text as TextSpan;
+    final TextSpan root = _labelSpan(tester, 'Evaporator fan check · Required');
     expect(root.style!.fontFamily, kEdenSansFamilyResolved);
     for (final InlineSpan s in root.children!) {
       final TextStyle? style = (s as TextSpan).style;
@@ -301,7 +305,7 @@ void main() {
       find.bySemanticsLabel('Evaporator fan check, Required, 4 min'),
     );
     final SemanticsData data = node.getSemanticsData();
-    expect(data.flagsCollection.isChecked, Tristate.isTrue);
+    expect(data.flagsCollection.isChecked, CheckedState.isTrue);
     expect(data.flagsCollection.isEnabled, Tristate.isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
 
@@ -312,7 +316,7 @@ void main() {
           .getSemanticsData()
           .flagsCollection
           .isChecked,
-      Tristate.isFalse,
+      CheckedState.isFalse,
     );
     handle.dispose();
   });
@@ -337,6 +341,18 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+    // The label wraps and is never truncated: no maxLines on it.
+    expect(
+      tester
+          .widget<RichText>(
+            _line(
+              'Record the box temperature after the repair is finished · '
+              'Required before sign-off',
+            ),
+          )
+          .maxLines,
+      isNull,
+    );
     expect(tester.getSize(find.byKey(_rowKey)).width, 320);
     expect(tester.getSize(find.byKey(_boxKey)), const Size(24, 24));
     expect(
