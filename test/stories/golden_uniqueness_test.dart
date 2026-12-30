@@ -208,34 +208,9 @@ class AwaitingCIBaseline {
 /// way: six baselines from the update_goldens dispatch, and their six
 /// entries deleted in that commit.
 /// The eleventh window (eden-ui-flutter#88 part B: `v3-primitives/banners`,
-/// `v3-primitives/list-rows`) is open: four baselines await the
-/// update_goldens dispatch.
-const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
-  AwaitingCIBaseline(
-    'v3-primitives_banners.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/banners story (light) -- v3 default, late and blocker banners with an action and a dismiss '
-        '(eden-ui-flutter#88 part B)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_banners.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/banners story (dark) -- v3 default, late and blocker banners with an action and a dismiss '
-        '(eden-ui-flutter#88 part B)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_list-rows.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/list-rows story (light) -- v3 list rows with avatars, status labels and a selected row '
-        '(eden-ui-flutter#88 part B)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_list-rows.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/list-rows story (dark) -- v3 list rows with avatars, status labels and a selected row '
-        '(eden-ui-flutter#88 part B)',
-  ),
-];
+/// `v3-primitives/list-rows`) closed the same way: four baselines from the
+/// update_goldens dispatch, and their four entries deleted in that commit.
+const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
 /// two files can be compared by one map lookup.
