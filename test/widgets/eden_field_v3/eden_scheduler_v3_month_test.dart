@@ -51,6 +51,9 @@
 //      own), with an onEventTap wired
 //  18. a chip's words start clear of its 4px edge (found on the first render:
 //      the edge is painted inside the box, so a 4px inset touched it)
+//  19. today is matched by DATE, not by instant: the mobile composite hands the
+//      month `clock()` with its time of day, which never equalled a midnight
+//      cell (found on the mobile story's render: no day was marked)
 library;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
@@ -622,6 +625,31 @@ void main() {
           tester.getTopLeft(_chip('one')).dx -
           4;
       expect(gap, greaterThanOrEqualTo(4));
+    });
+
+    testWidgets('case 19: today is matched by date, not by instant', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        Builder(
+          builder: (BuildContext context) => EdenSchedulerMonthView(
+            focusedDate: _focused,
+            today: DateTime(2026, 5, 16, 8, 20),
+            events: const <EdenSchedulerEvent>[],
+            isDark: false,
+            theme: Theme.of(context),
+            onDateSelected: (_) {},
+          ),
+        ),
+        v3: true,
+      );
+
+      expect(_todayMark(), findsOneWidget);
+      expect(
+        find.descendant(of: _todayMark(), matching: find.text('16')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('case 15: dark mode is the dark text on the dark page', (
