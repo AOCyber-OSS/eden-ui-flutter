@@ -36,6 +36,8 @@
 //   D9.  tapping a card under 1024 opens the crew sheet: rows at least 48 with
 //        a lane edge, only crews that can take the job; a row fires
 //        onDispatchAssignment
+//   D9b. a crew with no members still has a 48px row (its content alone is
+//        34; found by a mutation that dropped the minimum to 36)
 //   D10. dragging a card onto a crew column assigns it, the column showing the
 //        neutral fill while the card is over it
 //   D11. a card is wholly a 48px button: a tap fires onItemTap
@@ -191,6 +193,9 @@ Future<void> _pump(
   tester.view.physicalSize = Size(width, height);
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  // A fresh tree each time: MaterialApp animates a theme change, so a second
+  // pumpWidget over the first would still be drawing the first theme.
+  await tester.pumpWidget(const SizedBox.shrink());
   ThemeData themed(ThemeData base) {
     ThemeData t = base;
     if (v3 && !schedulerOnly) t = EdenFieldV3Style.attachTo(t);
@@ -480,6 +485,24 @@ void main() {
       expect(got, hasLength(1));
       expect(got.single.workItemId, 'i5');
       expect(got.single.crewResourceId, 'crew-a');
+    });
+  });
+
+  group('under 1024, a crew with no members', () {
+    testWidgets('D9b: still has a 48px row', (tester) async {
+      await _pump(tester, _page(), width: 800);
+      await tester.tap(find.widgetWithText(Tab, 'Queue'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(_card('i1'));
+      await tester.pumpAndSettle();
+      for (final String id in <String>['crew-a', 'crew-b', 'crew-c']) {
+        expect(
+          tester.getSize(_assignRow(id)).height,
+          greaterThanOrEqualTo(48),
+          reason: id,
+        );
+      }
     });
   });
 
