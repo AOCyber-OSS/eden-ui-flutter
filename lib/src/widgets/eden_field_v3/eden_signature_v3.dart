@@ -160,6 +160,9 @@ class EdenSignatureCaptureBodyV3 extends StatelessWidget {
                   ),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, kEdenPhoneMinTarget),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: EdenSpacing.space3,
+                    ),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     foregroundColor: t.text,
                     side: BorderSide(color: t.border),
@@ -187,6 +190,9 @@ class EdenSignatureCaptureBodyV3 extends StatelessWidget {
                   ),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, kEdenPhoneMinTarget),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: EdenSpacing.space3,
+                    ),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     backgroundColor: t.accent,
                     foregroundColor: t.onAccent,
