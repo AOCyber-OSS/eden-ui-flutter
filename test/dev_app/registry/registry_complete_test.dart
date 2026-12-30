@@ -33,9 +33,16 @@ void main() {
   });
 
   test(
-      'registry has exactly 124 stories '
+      'registry has exactly 127 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 75 co-located)', () {
+      '+ 78 co-located)', () {
+    // 124 -> 127: eden-ui-flutter#80's opt-in v3 dispatch page adds three `dispatch-v3`
+    // stories, all co-located, under a theme carrying EdenFieldV3Style and
+    // EdenSchedulerV3Style: three crews with a lane colour each, four jobs on
+    // the board and six pieces of unassigned work covering every status and
+    // urgency tone. `board-1300` (pointer) is the three zones; `two-zone-1100`
+    // (pointer) is the two zones and the Map / AI button; `tabbed-390` (touch)
+    // is the shell's 48px segments over the Schedule tab.
     // 121 -> 124: eden-ui-flutter#80's opt-in v3 scheduler swimlane adds three
     // `scheduler-v3-swimlane` stories, all co-located, the fixture's trucks and days
     // under a theme carrying EdenSchedulerV3Style (trucks are columns and dates are
@@ -165,7 +172,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(124));
+    expect(StoryRegistry.instance.all().length, equals(127));
   });
 
   test('all story ids are unique', () {
