@@ -43,6 +43,9 @@
 //   D11. a card is wholly a 48px button: a tap fires onItemTap
 //   D12. 2.0 text scale at 1300 and at 800 (queue tab): no overflow
 //   D13. NO NEW WORDS
+//   D16. the Map / AI button is a v3 control, not the theme's peach fill with a
+//        3px black ring (found on the first render): the surface, a hairline,
+//        page text in v3 type, at least 48 tall
 //   D14. dark: dark text, the queue on the dark elevated surface
 //   D15. the empty states keep their v2 words
 library;
@@ -434,6 +437,25 @@ void main() {
       await _pump(tester, _page(), width: 800);
       expect(goldFills(tester, t), 0);
     });
+  });
+
+  testWidgets('D16: the Map / AI button is a neutral v3 control', (
+    tester,
+  ) async {
+    await _pump(tester, _page(), width: 1100);
+
+    const EdenBrandTokens t = EdenBrandTokens.aoLight;
+    final Finder fab = find.byKey(const Key('dispatch-floating-drawer'));
+    final FloatingActionButton w = tester.widget<FloatingActionButton>(fab);
+    expect(w.backgroundColor, t.surface);
+    expect(w.foregroundColor, t.text);
+    final RoundedRectangleBorder shape = w.shape! as RoundedRectangleBorder;
+    expect(shape.side.color, t.border);
+    expect(shape.side.width, lessThanOrEqualTo(1));
+    final TextStyle label = tester.widget<Text>(find.text('Map / AI')).style!;
+    expect(label.fontFamily, kEdenSansFamilyResolved);
+    expect(label.fontWeight, FontWeight.w700);
+    expect(tester.getSize(fab).height, greaterThanOrEqualTo(48));
   });
 
   group('under 1024', () {
