@@ -708,7 +708,10 @@ class _EdenAppointmentStatus extends StatelessWidget {
 /// localising here would make every golden a recording of the machine that
 /// took it. `intl` is not a dependency of this package and adding one to
 /// format two fields would enter eden-biz's and aodex's production resolve.
-@visibleForTesting
+///
+/// SHARED by the data-display components that draw a clock time
+/// (`detail/appointment`, `list/availability-slots`), so it is plain public:
+/// it was `@visibleForTesting` while this list was its only caller.
 String edenFormatClock(DateTime at) =>
     '${at.hour.toString().padLeft(2, '0')}:'
     '${at.minute.toString().padLeft(2, '0')}';
@@ -720,7 +723,8 @@ String edenFormatClock(DateTime at) =>
 /// the unit test below asserts `Tue 8 Jan` -- so the only thing wrong was
 /// the prose a reader checks the behaviour against, which is the worst
 /// place for it to be wrong.)
-@visibleForTesting
+///
+/// SHARED, like [edenFormatClock].
 String edenFormatDay(DateTime at) =>
     '${_kWeekdays[at.weekday - 1]} ${at.day} ${_kMonths[at.month - 1]}';
 

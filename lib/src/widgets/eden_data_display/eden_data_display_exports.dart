@@ -9,19 +9,27 @@
 // the provenance block at the top of `agent_intent_data.dart`.
 
 export 'agent_intent_data.dart';
+export 'eden_appointment_detail.dart';
 export 'eden_appointment_list.dart';
+export 'eden_availability_slots.dart';
+export 'eden_customer_history.dart';
 export 'eden_customer_list.dart';
 export 'eden_proposal_card.dart';
 export 'eden_refusal.dart';
+export 'eden_scheduling_summary.dart';
 export 'eden_service_list.dart';
 
 // IMPORTED as well as exported, deliberately: a barrel that only re-exports
 // cannot SEE the symbols it names, and [kDataDisplayComponents] below has to
 // reference them.
+import 'eden_appointment_detail.dart';
 import 'eden_appointment_list.dart';
+import 'eden_availability_slots.dart';
+import 'eden_customer_history.dart';
 import 'eden_customer_list.dart';
 import 'eden_proposal_card.dart';
 import 'eden_refusal.dart';
+import 'eden_scheduling_summary.dart';
 import 'eden_service_list.dart';
 
 /// Every `component_id` this package can actually render, paired with the
@@ -37,13 +45,12 @@ import 'eden_service_list.dart';
 /// `component_id` was an UNDETECTABLE condition; this list is what makes it
 /// a detectable one.
 ///
-/// FIVE ENTRIES, AND THE COUNT IS THE POINT. Five of eden-biz's ten ids
-/// still have no renderer here — `detail/appointment`,
-/// `detail/customer-history`, `list/availability-slots`,
-/// `summary/pipeline`, `summary/scheduling`. An honest list of five plus a
-/// working refusal path beats a hand-maintained list of ten, five of which
-/// would be lies. [EdenRefusal] is the declared destination for an id that
-/// is not here.
+/// NINE ENTRIES, AND THE COUNT IS THE POINT. One of eden-biz's ten ids still
+/// has no renderer here — `summary/pipeline`, whose role-floor refusal set
+/// does not exist yet, so building it now would mean guessing the refusal
+/// shape. An honest list of nine plus a working refusal path beats a
+/// hand-maintained list of ten, one of which would be a lie. [EdenRefusal] is
+/// the declared destination for an id that is not here.
 ///
 /// DIRECTION OF THE DEPENDENCY: this declares what eden-ui CAN RENDER, and
 /// eden-biz checks its fixtures against it. The reverse — hard-coding
@@ -61,4 +68,8 @@ const List<(String, Type)> kDataDisplayComponents = <(String, Type)>[
   (EdenCustomerList.componentId, EdenCustomerList),
   (EdenServiceList.componentId, EdenServiceList),
   (EdenProposalCard.componentId, EdenProposalCard),
+  (EdenAppointmentDetail.componentId, EdenAppointmentDetail),
+  (EdenCustomerHistory.componentId, EdenCustomerHistory),
+  (EdenAvailabilitySlots.componentId, EdenAvailabilitySlots),
+  (EdenSchedulingSummary.componentId, EdenSchedulingSummary),
 ];

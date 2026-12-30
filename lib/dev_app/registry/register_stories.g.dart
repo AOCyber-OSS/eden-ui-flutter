@@ -8,10 +8,14 @@
 
 import 'story_registry.dart';
 import '../../src/theme/brand/eden_brand_tokens.stories.dart';
+import '../../src/widgets/eden_data_display/eden_appointment_detail.stories.dart';
 import '../../src/widgets/eden_data_display/eden_appointment_list.stories.dart';
+import '../../src/widgets/eden_data_display/eden_availability_slots.stories.dart';
+import '../../src/widgets/eden_data_display/eden_customer_history.stories.dart';
 import '../../src/widgets/eden_data_display/eden_customer_list.stories.dart';
 import '../../src/widgets/eden_data_display/eden_proposal_card.stories.dart';
 import '../../src/widgets/eden_data_display/eden_refusal.stories.dart';
+import '../../src/widgets/eden_data_display/eden_scheduling_summary.stories.dart';
 import '../../src/widgets/eden_data_display/eden_service_list.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_scheduler_v3.stories.dart';
 import '../../src/widgets/eden_field_v3/eden_status_label.stories.dart';
@@ -26,7 +30,16 @@ void registerGeneratedStories() {
   for (final s in edenBrandTokensStories) {
     registry.register(s);
   }
+  for (final s in edenAppointmentDetailStories) {
+    registry.register(s);
+  }
   for (final s in edenAppointmentListStories) {
+    registry.register(s);
+  }
+  for (final s in edenAvailabilitySlotsStories) {
+    registry.register(s);
+  }
+  for (final s in edenCustomerHistoryStories) {
     registry.register(s);
   }
   for (final s in edenCustomerListStories) {
@@ -36,6 +49,9 @@ void registerGeneratedStories() {
     registry.register(s);
   }
   for (final s in edenRefusalStories) {
+    registry.register(s);
+  }
+  for (final s in edenSchedulingSummaryStories) {
     registry.register(s);
   }
   for (final s in edenServiceListStories) {

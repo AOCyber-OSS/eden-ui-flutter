@@ -33,9 +33,40 @@ void main() {
   });
 
   test(
-      'registry has exactly 90 stories '
+      'registry has exactly 107 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 41 co-located)', () {
+      '+ 58 co-located)', () {
+    // 103 -> 107: eden-ui-flutter#50's `summary/scheduling` adds four states.
+    // THREE come from fixture 10 (`populated` with `view_upcoming` granted,
+    // `read-only` with the actions emptied, and `narrow` at 390 where the five
+    // tiles fall into two columns) and `empty-book` is synthetic and says so:
+    // eden-biz records one summary, of a book with sixty-two appointments, and
+    // an EMPTY book is the same tool giving the other answer: five zeros a
+    // careless card draws as nothing at all.
+    // 98 -> 103: eden-ui-flutter#50's `list/availability-slots` adds five
+    // states. THREE come from fixture 09 (`populated`, fourteen half-hour
+    // slots with the lunch gap left as a gap; `read-only` with the actions
+    // emptied; and `narrow` at 390, where the slots have to wrap into rows)
+    // and two are synthetic and say so: `empty` (eden-biz records no
+    // empty-availability case, and a card that draws nothing is
+    // indistinguishable from one that failed to draw) and `selected` (the
+    // caller's pick, the one place the neutral selected fill is drawn on this
+    // surface).
+    // 94 -> 98: eden-ui-flutter#50's `detail/customer-history` adds four
+    // states. Fixture 13 is a customer with NO history, so only two come from
+    // it (`empty`, the answer "nothing on record", and `read-only`, that
+    // answer with the actions emptied) and the other two are synthetic and say
+    // so: `populated` (every figure, `last_seen_at`, five rows one per `kind`
+    // the tool can emit, a hostile summary) and `narrow` (those rows at 390
+    // with both truncation flags set). The row shape is the tool's
+    // OutputSchema; no recording has a row.
+    // 90 -> 94: eden-ui-flutter#50's `detail/appointment` adds four states.
+    // THREE come from fixture 07 (`populated`, `read-only` with the actions
+    // emptied, and `narrow` at 390 where the whole notes wrap and two controls
+    // share the width) and the fourth is synthetic and says so: fixture 07
+    // records ONE confirmed appointment with notes and both actions, so
+    // `sparse` is the corner it cannot reach (an unseen status, no notes, one
+    // granted control).
     // 88 -> 90: eden-ui-flutter#80's v3 inline Undo row adds two `undo-row`
     // stories, both co-located, each the moment after a change on a short
     // board: an untouched row, the changed row now showing the Undo row, and
@@ -91,7 +122,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(90));
+    expect(StoryRegistry.instance.all().length, equals(107));
   });
 
   test('all story ids are unique', () {

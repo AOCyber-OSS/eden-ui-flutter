@@ -18,6 +18,26 @@
 //                                                  limit 50), `truncated: true`
 //   03-get_appointment-wrong-tenant-refusal.json   `is_error: true`,
 //                                                  `text: "appointment not found"`
+//   07-get_appointment-detail.json                 ONE appointment: `id`,
+//                                                  `starts_at`, `ends_at`,
+//                                                  `status`, `notes`, and no
+//                                                  client, service or staff
+//   13-get_customer_history-detail.json            a customer with NO history:
+//                                                  every count and total `0`,
+//                                                  `recent: []`, no
+//                                                  `last_seen_at`. The shape of
+//                                                  a `recent` row is from the
+//                                                  tool's `OutputSchema`, not a
+//                                                  recording
+//   09-find_availability-populated.json           `date`, `timezone: "UTC"` and
+//                                                  FOURTEEN half-hour `slots`:
+//                                                  09:00-12:00 and 13:00-17:00,
+//                                                  with nothing sent for the
+//                                                  hour between
+//   10-get_scheduling_summary-summary.json        five integers and nothing
+//                                                  else: 62 total, 1 completed,
+//                                                  0 cancelled, 61 upcoming,
+//                                                  5000 revenue
 //   14-get_customer_history-wrong-tenant-refusal.json
 //                                                  `is_error: true`,
 //                                                  `text: "get_customer_history:
@@ -464,3 +484,315 @@ class EdenProposalData {
 
 /// The only `status` value any recording has produced for a live proposal.
 const String kEdenProposalPendingStatus = 'pending_approval';
+
+// ---------------------------------------------------------------------------
+// detail/appointment
+// ---------------------------------------------------------------------------
+
+/// The action id a `detail/appointment` payload uses to grant rescheduling.
+///
+/// FIXTURE: `intent.actions[0].id` in eden-biz testdata 07 — `reschedule`,
+/// bound to `tool_id: reschedule_appointment`. The id is matched; the tool id
+/// is handed back and never interpreted.
+///
+/// The second recorded action, `cancel` (`cancel_appointment`), is
+/// [kEdenAppointmentCancelActionId]: the same id the list's trailing control
+/// uses in fixture 01.
+const String kEdenAppointmentRescheduleActionId = 'reschedule';
+
+/// The `intent.data` of a `detail/appointment` payload.
+///
+/// FIXTURE: eden-biz testdata 07 (`get_appointment`). Five keys, transcribed.
+///
+/// WHAT THIS PAYLOAD DOES NOT CARRY, AND IT IS A GAP: the appointment's
+/// client, service and staff. `list_upcoming_appointments` rows name all
+/// three (`client_name`, `service_name`, `staff_name`); `get_appointment`'s
+/// `OutputSchema` has `id`, `starts_at`, `ends_at`, `status`, `notes` and
+/// `notes_truncated` and `additionalProperties: false`. So the DETAIL of an
+/// appointment says less than the ROW for it, and a card built from the
+/// payload alone cannot say whose appointment it is or what it is for. This
+/// component draws what it is given and invents nothing; a caller that knows
+/// the names composes them around it. The fix is in the tool's output
+/// schema, not here.
+@immutable
+class EdenAppointmentDetailData {
+  const EdenAppointmentDetailData({
+    required this.id,
+    required this.startsAt,
+    required this.endsAt,
+    required this.status,
+    this.notes,
+    this.notesTruncated = false,
+  });
+
+  /// Wire key: `id`. A UUID. Not drawn; handed back so an action can name the
+  /// row it was fired against.
+  final String id;
+
+  /// Wire key: `starts_at`, an RFC3339 instant. Same timezone rule as
+  /// [EdenAppointmentSummary.startsAt]: the renderer reads the calendar
+  /// fields it is handed and never calls `toLocal()`.
+  final DateTime startsAt;
+
+  /// Wire key: `ends_at`. Same timezone rule as [startsAt].
+  final DateTime endsAt;
+
+  /// Wire key: `status`. `"confirmed"` in the recording. A free string with
+  /// no CHECK constraint behind it on the eden-biz side, so it stays a
+  /// String; see [EdenAppointmentStatusTone] for why it is not an enum.
+  final String status;
+
+  /// Wire key: `notes`. Present in fixture 07, and `omitempty` on the wire,
+  /// so an absent key and an empty string are the same fact.
+  ///
+  /// UNTRUSTED TEXT. Fixture 07 carries the same live prompt-injection
+  /// attempt fixture 01's fifth row does. Drawn whole as inert text, never
+  /// parsed, linkified or handed to anything that could act on it.
+  final String? notes;
+
+  /// Wire key: `notes_truncated`. "True when notes were cut at the free-text
+  /// cap." In the tool's `OutputSchema` and `omitempty` on the wire; NO
+  /// recording carries it, so it defaults to false and its test is synthetic.
+  final bool notesTruncated;
+}
+
+// ---------------------------------------------------------------------------
+// detail/customer-history
+// ---------------------------------------------------------------------------
+
+/// The action id a `detail/customer-history` payload uses to grant adding a
+/// note.
+///
+/// FIXTURE: `intent.actions[0].id` in eden-biz testdata 13 — `add_note`, bound
+/// to `tool_id: add_customer_note`. The id is matched; the tool id is handed
+/// back and never interpreted.
+const String kEdenCustomerHistoryAddNoteActionId = 'add_note';
+
+/// One entry of a `detail/customer-history` payload's `recent` array.
+///
+/// SOURCE: the tool's `OutputSchema` and `mcpHistoryItem` in eden-biz
+/// `go/internal/mcpserver/tool_crm_customer_history.go`. NOT A RECORDING:
+/// fixture 13 is a customer with no history, so `recent` is `[]` and no
+/// recorded row exists. Every populated row in this package's tests and
+/// stories is synthetic and says so.
+@immutable
+class EdenCustomerHistoryItem {
+  const EdenCustomerHistoryItem({
+    required this.occurredAt,
+    required this.kind,
+    this.summary,
+    this.summaryTruncated = false,
+  });
+
+  /// Wire key: `occurred_at`, an RFC3339 instant. Same timezone rule as
+  /// [EdenAppointmentSummary.startsAt]: the renderer reads the calendar
+  /// fields it is handed and never calls `toLocal()`.
+  final DateTime occurredAt;
+
+  /// Wire key: `kind`. SERVER-AUTHORED: the tool's own description says
+  /// "activity, task, call, email or sms", a locked five-value set, and the
+  /// Go source says it is deliberately NOT sanitised for that reason. Stays a
+  /// String and is drawn as sent; a sixth value must still render.
+  final String kind;
+
+  /// Wire key: `summary`. `omitempty`, so an absent key and an empty string
+  /// are one fact.
+  ///
+  /// UNTRUSTED TEXT, and the most dangerous in this package: "Tenant-authored
+  /// DATA" is the schema's own description, and the Go source names CRM notes
+  /// this product's highest-risk prompt-injection carrier. Drawn whole as
+  /// inert plain text; never parsed, linkified or acted on.
+  final String? summary;
+
+  /// Wire key: `summary_truncated`. "Cut at the text cap", `omitempty`.
+  final bool summaryTruncated;
+}
+
+/// The `intent.data` of a `detail/customer-history` payload.
+///
+/// FIXTURE: eden-biz testdata 13 (`get_customer_history`) — a customer with no
+/// history: `purchase_count`, `lifetime_value_cents`, `open_deal_count` and
+/// `open_deal_value_cents` all `0`, `recent: []`, and no `last_seen_at`.
+///
+/// TWO GAPS, both in the payload and neither this package's to fill:
+///
+///  * NO CURRENCY. `lifetime_value_cents` and `open_deal_value_cents` are
+///    minor units with nothing to read them by, exactly as `list/services`'
+///    `price_cents` (eden-biz#860). [EdenCustomerHistory.currencyCode] is
+///    therefore required and undefaulted.
+///  * NO CUSTOMER. No id and no name: the Go source says the name was CUT at
+///    measurement to hold the tool's byte budget and the id is not echoed
+///    because the caller supplied it. The card cannot say whose history it
+///    is, and the `add_note` action cannot say which customer it targets.
+@immutable
+class EdenCustomerHistoryData {
+  const EdenCustomerHistoryData({
+    required this.purchaseCount,
+    required this.lifetimeValueCents,
+    required this.openDealCount,
+    required this.openDealValueCents,
+    required this.recent,
+    this.lastSeenAt,
+    this.recentTruncated = false,
+  });
+
+  /// Wire key: `purchase_count` — "Completed purchases." ALWAYS emitted,
+  /// zero included: "this customer has bought nothing" is an answer.
+  final int purchaseCount;
+
+  /// Wire key: `lifetime_value_cents` — "Total spent, minor units." Always
+  /// emitted. No currency: see the class doc.
+  final int lifetimeValueCents;
+
+  /// Wire key: `open_deal_count` — "Deals not won or lost." Always emitted.
+  final int openDealCount;
+
+  /// Wire key: `open_deal_value_cents` — "Their value, minor units." Always
+  /// emitted. No currency: see the class doc.
+  final int openDealValueCents;
+
+  /// Wire key: `recent` — "Newest first", at most five. An empty LIST in
+  /// fixture 13, with the key present.
+  final List<EdenCustomerHistoryItem> recent;
+
+  /// Wire key: `last_seen_at`, an RFC3339 instant. OMITTED ENTIRELY when the
+  /// customer has no timeline (as in fixture 13): "an absent field is honest;
+  /// a zero time is a lie that renders as 1970". Same timezone rule as
+  /// [EdenCustomerHistoryItem.occurredAt].
+  final DateTime? lastSeenAt;
+
+  /// Wire key: `recent_truncated` — "Older activity omitted." `omitempty`;
+  /// no recording carries it, so it defaults to false.
+  final bool recentTruncated;
+}
+
+// ---------------------------------------------------------------------------
+// list/availability-slots
+// ---------------------------------------------------------------------------
+
+/// The action id a `list/availability-slots` payload uses to grant booking.
+///
+/// FIXTURE: `intent.actions[0].id` in eden-biz testdata 09 — `book`, bound to
+/// `tool_id: book_appointment`. The id is matched; the tool id is handed back
+/// and never interpreted.
+const String kEdenAvailabilityBookActionId = 'book';
+
+/// One bookable slot of a `list/availability-slots` payload.
+///
+/// FIXTURE: an element of `intent.data.slots` in eden-biz testdata 09, two
+/// keys each, transcribed.
+@immutable
+class EdenAvailabilitySlot {
+  const EdenAvailabilitySlot({required this.startAt, required this.endAt});
+
+  /// Wire key: `start_at`, an RFC3339 instant. Same timezone rule as
+  /// [EdenAppointmentSummary.startsAt]: the renderer reads the calendar
+  /// fields it is handed and never calls `toLocal()`. Hand it the time in the
+  /// payload's own `timezone`.
+  final DateTime startAt;
+
+  /// Wire key: `end_at`. Same timezone rule as [startAt].
+  final DateTime endAt;
+
+  @override
+  bool operator ==(Object other) =>
+      other is EdenAvailabilitySlot &&
+      other.startAt == startAt &&
+      other.endAt == endAt;
+
+  @override
+  int get hashCode => Object.hash(startAt, endAt);
+
+  @override
+  String toString() => 'EdenAvailabilitySlot($startAt -> $endAt)';
+}
+
+/// The `intent.data` of a `list/availability-slots` payload.
+///
+/// FIXTURE: eden-biz testdata 09 (`find_availability`, for `2030-01-07`).
+/// All three keys are REQUIRED by the tool's `OutputSchema`.
+///
+/// `date` and `timezone` are ECHOED BACK on purpose: the Go source says "an
+/// empty `slots` with no context is useless to a model deciding what to ask
+/// next". They are carried here for the same reason, and drawn either way.
+@immutable
+class EdenAvailabilitySlotsData {
+  const EdenAvailabilitySlotsData({
+    required this.date,
+    required this.timezone,
+    required this.slots,
+  });
+
+  /// Wire key: `date` — "The day these slots are for, echoed back." A
+  /// `YYYY-MM-DD` string on the wire; only the calendar fields of this
+  /// [DateTime] are read.
+  final DateTime date;
+
+  /// Wire key: `timezone` — "The timezone the times are expressed in", an
+  /// IANA name (`UTC` in the recording; the tool defaults to it). Drawn as
+  /// sent, never interpreted.
+  final String timezone;
+
+  /// Wire key: `slots` — "Bookable slots, earliest first. Empty means no
+  /// availability that day." An empty LIST is the tool saying so, with the
+  /// key present. Fixture 09 has fourteen, with a one-hour gap at lunch that
+  /// is the tool's statement and not a defect.
+  final List<EdenAvailabilitySlot> slots;
+}
+
+// ---------------------------------------------------------------------------
+// summary/scheduling
+// ---------------------------------------------------------------------------
+
+/// The action id a `summary/scheduling` payload uses to grant the jump to the
+/// upcoming appointments.
+///
+/// FIXTURE: `intent.actions[0].id` in eden-biz testdata 10 — `view_upcoming`,
+/// bound to `tool_id: list_upcoming_appointments`. The id is matched; the tool
+/// id is handed back and never interpreted.
+const String kEdenSchedulingViewUpcomingActionId = 'view_upcoming';
+
+/// The `intent.data` of a `summary/scheduling` payload.
+///
+/// FIXTURE: eden-biz testdata 10 (`get_scheduling_summary`, `arguments: {}`).
+/// Five integers, all REQUIRED by the tool's `OutputSchema`, so none is
+/// nullable. No list, no free text: the Go source calls it "aggregate counts,
+/// zero free text".
+///
+/// THE COUNTS ARE NOT PARTS OF THE TOTAL. `total_appointments` is "all
+/// appointments on record"; the others are by status. Fixture 10 happens to
+/// add up (62 = 1 + 0 + 61) and a book with any other status will not, so
+/// nothing here is derived from anything else.
+///
+/// NO CURRENCY. `total_revenue_cents` is "the sum of the list price of
+/// completed appointments, in minor units", and that list price lives on
+/// `appointment_types`, which has no currency column (eden-biz#860).
+/// [EdenSchedulingSummary.currencyCode] is therefore required and undefaulted.
+@immutable
+class EdenSchedulingSummaryData {
+  const EdenSchedulingSummaryData({
+    required this.totalAppointments,
+    required this.completedCount,
+    required this.cancelledCount,
+    required this.upcomingCount,
+    required this.totalRevenueCents,
+  });
+
+  /// Wire key: `total_appointments` — "All appointments on record for the
+  /// company."
+  final int totalAppointments;
+
+  /// Wire key: `completed_count` — "Appointments with status completed."
+  final int completedCount;
+
+  /// Wire key: `cancelled_count` — "Appointments with status cancelled."
+  final int cancelledCount;
+
+  /// Wire key: `upcoming_count` — "Not completed or cancelled and starting in
+  /// the future."
+  final int upcomingCount;
+
+  /// Wire key: `total_revenue_cents` — "Sum of the list price of completed
+  /// appointments, in minor units." No currency: see the class doc.
+  final int totalRevenueCents;
+}
