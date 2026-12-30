@@ -1,5 +1,38 @@
 # Changelog
 
+## 2.5.0
+
+Additive only. Every new look is opt-in, and an app that doesn't attach the new theme extensions renders exactly as on 2.4.0 (checked by rendering each touched widget with no extension before and after and comparing the PNGs byte for byte).
+
+### Added: agent data-display components (#50: #72, #83)
+
+Renderers for the headless agent flow. Each draws only what its payload carries, never fetches, offers a control only when `intent.actions` grants it, states its empty answer, and takes every label from the caller. Nine of the ten planned ids are in `kDataDisplayComponents`; `summary/pipeline` waits on its role-refusal fixtures.
+
+- `list/customers` (`EdenCustomerList`), `list/services` (`EdenServiceList`, currency required), `card/proposal` (`EdenProposalCard`, the first component whose controls mutate).
+- `detail/appointment` (`EdenAppointmentDetail`), `detail/customer-history` (`EdenCustomerHistory`), `list/availability-slots` (`EdenAvailabilitySlots`), `summary/scheduling` (`EdenSchedulingSummary`).
+
+### Added: v3 phone shell (#79: #81)
+
+- `EdenPhoneHeader`: Places button, title and optional subtitle, trailing actions; 56px tall, 48px targets.
+- `EdenPlacesSheet`: drag handle, close, optional company slot and mode segments, a list of `EdenPlace` (null `onTap` means unavailable and shows its `reason`), an app-side child for drill-down levels, and a pinned footer.
+- No providers, no fetching, no built-in copy. `edenNeutralSelectedFill` and `edenNeutralOverlay` give neutral selection and press ink.
+
+### Added: v3 field parts, opt-in (#80: #82, #84, #85)
+
+- `EdenStatusLabel`: a dot plus the caller's words for scheduled, in progress, done, waiting and urgent.
+- `EdenSchedulerV3Style` (`ThemeExtension`, `attachTo(theme)`): lane-tint blocks with a 4px edge, v3 type and now line for the day, week and work-week grid and `EdenSchedulerEventBlock`, plus the month, list, mobile and swimlane views.
+- `EdenFieldV3Style` (`ThemeExtension`): the v3 look for the six sync-indicator widgets, the signature capture page, and the dispatch page.
+- `EdenChecklistRow`: the runtime checklist row (label, check, optional required marker and meta; whole row is the 48px target).
+- `EdenUndoRow`: inline Undo on the changed row, no timer, no toast.
+- Signature capture takes `EdenSignatureCaptureLabels` / `EdenSignaturePadLabels`, defaulting to today's English. Under `EdenFieldV3Style` a failed save shows an inline error under the pad instead of a SnackBar.
+- `EdenStaleDataWarning.refreshLabel` names the refresh button.
+
+### Changed
+
+- `edenFormatClock` and `edenFormatDay` are no longer `@visibleForTesting` (already exported; now shared by more components).
+
+Known follow-ups are in #86.
+
 ## 2.4.0
 
 ### Added: Eden UI v3 brand tokens (#76)
