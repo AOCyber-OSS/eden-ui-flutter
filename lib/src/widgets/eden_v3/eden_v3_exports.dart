@@ -3,3 +3,4 @@
 
 export 'eden_ui_v3_style.dart';
 export 'eden_icon_button.dart';
+export 'eden_list_row.dart';
