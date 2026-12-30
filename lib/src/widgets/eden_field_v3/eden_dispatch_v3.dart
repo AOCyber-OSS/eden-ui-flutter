@@ -41,8 +41,9 @@ import 'eden_status_label.dart';
 ///    title. A card is on the surface with a stone edge (no lane yet), at least
 ///    48 tall and wholly a button. STATUS and URGENCY are each a dot plus
 ///    words ([EdenStatusLabel]).
-///  * AT MOST ONE GOLD FILL: the Map / AI button under 1280. Selection and the
-///    drop highlight are the neutral fill.
+///  * NO GOLD: the page has no main action to give the one gold fill to. The
+///    Map / AI button under 1280 is a utility, drawn on the surface with a
+///    hairline; selection and the drop highlight are the neutral fill.
 ///  * Under 1024 the tabs are the shell's mode segments (a track in elevated,
 ///    48 tall, the current one neutral).
 ///
@@ -148,8 +149,20 @@ class EdenDispatchPageV3 extends StatelessWidget {
                       builder: (_) =>
                           SizedBox(height: 500, child: _SideZones(page: page)),
                     ),
+                    // A utility, not the main action: the surface and a
+                    // hairline, page text. Not gold, and not the theme's fill.
+                    backgroundColor: t.surface,
+                    foregroundColor: t.text,
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(kEdenControlRadius),
+                      side: BorderSide(color: t.border),
+                    ),
                     icon: const Icon(Icons.map),
-                    label: const Text('Map / AI'),
+                    label: Text(
+                      'Map / AI',
+                      style: edenPhoneText(14, FontWeight.w700, t.text),
+                    ),
                   ),
                 ),
             ],
