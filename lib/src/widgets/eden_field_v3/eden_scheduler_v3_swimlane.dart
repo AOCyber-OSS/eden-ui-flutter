@@ -156,8 +156,13 @@ class _EdenSchedulerV3SwimlaneState extends State<EdenSchedulerV3Swimlane> {
       '${_shortDays[d.weekday - 1]}, '
       '${_shortMonths[d.month - 1]} ${d.day}';
 
-  double _widthOf(EdenSchedulerResource r) =>
-      _collapsed.contains(r.id) ? _collapsedColWidth : _resourceColWidth;
+  /// The width each open truck takes beyond its 160: the room left over,
+  /// shared, so the board fills its slot. Set by [build] before it asks.
+  double _extra = 0;
+
+  double _widthOf(EdenSchedulerResource r) => _collapsed.contains(r.id)
+      ? _collapsedColWidth
+      : _resourceColWidth + _extra;
 
   @override
   Widget build(BuildContext context) {
@@ -219,12 +224,20 @@ class _EdenSchedulerV3SwimlaneState extends State<EdenSchedulerV3Swimlane> {
           );
         }
 
-        final double contentWidth =
+        _extra = 0;
+        final double base =
             _dateColWidth +
             widget.resources.fold<double>(
               0,
               (double sum, EdenSchedulerResource r) => sum + _widthOf(r),
             );
+        final int open = widget.resources
+            .where((EdenSchedulerResource r) => !_collapsed.contains(r.id))
+            .length;
+        if (open > 0 && c.maxWidth.isFinite && c.maxWidth > base) {
+          _extra = (c.maxWidth - base) / open;
+        }
+        final double contentWidth = base + _extra * open;
 
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
