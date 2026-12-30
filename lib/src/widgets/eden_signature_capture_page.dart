@@ -217,6 +217,7 @@ class _EdenSignatureCapturePageState extends State<EdenSignatureCapturePage> {
           if (widget.showAppBarClear && _hasStrokes)
             TextButton(
               onPressed: _isSaving ? null : _clear,
+              style: v3 ? edenSignatureAppBarClearStyle(context) : null,
               child: Text(widget.labels.clear),
             ),
         ],

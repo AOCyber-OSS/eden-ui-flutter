@@ -564,13 +564,10 @@ void main() {
             .colorScheme
             .surface;
         expect(edenContrastRatio(ink, bar), greaterThanOrEqualTo(4.5));
+        // The words get their face from the button's textStyle: the Text
+        // itself carries none.
         expect(
-          tester
-              .widget<Text>(
-                find.descendant(of: clear, matching: find.byType(Text)),
-              )
-              .style!
-              .fontFamily,
+          button.style!.textStyle!.resolve(<WidgetState>{})!.fontFamily,
           kEdenSansFamilyResolved,
         );
       });

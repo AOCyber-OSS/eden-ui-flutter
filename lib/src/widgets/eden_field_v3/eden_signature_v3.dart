@@ -32,6 +32,25 @@ const Key kEdenSignatureErrorKey = ValueKey<String>('eden-signature-error');
 
 const double _kButtonIconSize = 18;
 
+/// The v3 style of the page's app bar Clear.
+///
+/// The default look's Clear is a TextButton in the theme primary, which is AO
+/// gold: 2.20:1 on a white app bar. v3 draws the accent AS TEXT
+/// ([EdenBrandTokens.accentTextOn] the app bar's own fill, so 4.5:1 in light
+/// and dark), in v3 type, as a 48 target, with the neutral overlay.
+ButtonStyle edenSignatureAppBarClearStyle(BuildContext context) {
+  final ThemeData theme = Theme.of(context);
+  final EdenBrandTokens t = context.edenBrandTokens;
+  final Color bar =
+      theme.appBarTheme.backgroundColor ?? theme.colorScheme.surface;
+  final Color ink = t.accentTextOn(bar, theme.brightness);
+  return TextButton.styleFrom(
+    foregroundColor: ink,
+    minimumSize: const Size(0, kEdenPhoneMinTarget),
+    textStyle: edenPhoneText(14, FontWeight.w700, ink),
+  ).copyWith(overlayColor: edenNeutralOverlay(t));
+}
+
 /// The v3 body of [EdenSignatureCapturePage]: everything under the app bar.
 ///
 /// The page's state (strokes, saving, the error) stays in the page's State;
