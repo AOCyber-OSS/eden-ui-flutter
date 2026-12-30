@@ -33,9 +33,16 @@ void main() {
   });
 
   test(
-      'registry has exactly 117 stories '
+      'registry has exactly 121 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 68 co-located)', () {
+      '+ 72 co-located)', () {
+    // 117 -> 121: eden-ui-flutter#80's opt-in v3 scheduler list view and mobile composite
+    // add four stories, all co-located, the fixture's three days under a theme
+    // carrying EdenSchedulerV3Style. `scheduler-v3-list/phone` (390, touch) and
+    // `scheduler-v3-list/wide` (1024, pointer) draw 48px rows with a lane edge and a
+    // status label in every tone the fixture uses; `scheduler-v3-mobile/day` and
+    // `scheduler-v3-mobile/month` (390, touch) draw the composite with the shell's
+    // mode segments and the lane chip strip, Truck 2 selected.
     // 115 -> 117: eden-ui-flutter#80's opt-in v3 scheduler month view adds two
     // `scheduler-v3-month` stories, both co-located, May 2026 under a theme
     // carrying EdenSchedulerV3Style. `wide` is 1024 (pointer): titled lane
@@ -151,7 +158,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(117));
+    expect(StoryRegistry.instance.all().length, equals(121));
   });
 
   test('all story ids are unique', () {
