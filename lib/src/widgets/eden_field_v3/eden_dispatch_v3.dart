@@ -153,7 +153,10 @@ class EdenDispatchPageV3 extends StatelessWidget {
                     // hairline, page text. Not gold, and not the theme's fill.
                     backgroundColor: t.surface,
                     foregroundColor: t.text,
-                    elevation: 2,
+                    elevation: 0,
+                    focusElevation: 0,
+                    hoverElevation: 0,
+                    highlightElevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(kEdenControlRadius),
                       side: BorderSide(color: t.border),
