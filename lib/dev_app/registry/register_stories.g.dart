@@ -32,6 +32,7 @@ import '../../src/widgets/eden_layout/eden_desktop_layout.stories.dart';
 import '../../src/widgets/eden_layout/eden_mobile_layout.stories.dart';
 import '../../src/widgets/eden_layout/eden_nav_item.stories.dart';
 import '../../src/widgets/eden_phone_shell/eden_phone_shell.stories.dart';
+import '../../src/widgets/eden_v3/eden_v3_primitives.stories.dart';
 
 void registerGeneratedStories() {
   final registry = StoryRegistry.instance;
@@ -108,6 +109,9 @@ void registerGeneratedStories() {
     registry.register(s);
   }
   for (final s in edenPhoneShellStories) {
+    registry.register(s);
+  }
+  for (final s in edenV3PrimitivesStories) {
     registry.register(s);
   }
 }

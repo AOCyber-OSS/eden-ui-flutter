@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../tokens/colors.dart';
 import '../tokens/radii.dart';
+import 'eden_v3/eden_button_v3.dart';
+import 'eden_v3/eden_ui_v3_style.dart';
 
 /// Variant styles matching eden_button in the Rails component.
 enum EdenButtonVariant { primary, secondary, danger, success, warning, ghost, dark }
@@ -41,6 +43,8 @@ class EdenButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // v3 opt-in (eden-ui-flutter#88): the v2 code below is not edited.
+    if (EdenUiV3Style.isOn(context)) return EdenButtonV3(button: this);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final colors = _resolveColors(theme, isDark);

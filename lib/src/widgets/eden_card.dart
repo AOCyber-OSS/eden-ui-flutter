@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../tokens/radii.dart';
 import '../tokens/spacing.dart';
 import '../tokens/springs.dart';
+import 'eden_v3/eden_card_v3.dart';
+import 'eden_v3/eden_ui_v3_style.dart';
 
 /// Mirrors the eden_card Rails component.
 ///
@@ -79,6 +81,8 @@ class EdenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // v3 opt-in (eden-ui-flutter#88): the v2 code below is not edited.
+    if (EdenUiV3Style.isOn(context)) return EdenCardV3(card: this);
     if (interactive) {
       return _InteractiveBody(card: this);
     }
