@@ -203,7 +203,42 @@ class AwaitingCIBaseline {
 // same terms as the seventh. Registered locally because the goldens cannot be produced off
 // Linux, so the entries name them until the update_goldens dispatch commits
 // the PNGs, and are deleted in that same commit.
+// NINTH window (eden-ui-flutter#80, batch 2): the opt-in v3 scheduler views
+// (`scheduler-v3-month`, `scheduler-v3-list`, `scheduler-v3-mobile`,
+// `scheduler-v3-swimlane`) and the v3 dispatch page (`dispatch-v3`), added at
+// the top of the list below, ABOVE the eighth window's entries, which are left
+// as they are. Registered locally because the goldens cannot be produced off
+// Linux, so the entries name them until the update_goldens dispatch commits
+// the PNGs, and are deleted in that same commit.
 const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
+  AwaitingCIBaseline(
+    'scheduler-v3-month_wide.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-month/wide story (light) -- the v3 month view at 1024, lane chips and +1 more '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3-month_wide.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-month/wide story (dark) -- the v3 month view at 1024, lane chips and +1 more '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3-month_phone.light.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-month/phone story (light) -- the v3 month view at 390, lane dots in 48px cells '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
+  AwaitingCIBaseline(
+    'scheduler-v3-month_phone.dark.png',
+    'awaiting the CI update_goldens dispatch for the new '
+        'scheduler-v3-month/phone story (dark) -- the v3 month view at 390, lane dots in 48px cells '
+        '(eden-ui-flutter#80). Retire this entry in the SAME commit that '
+        'lands the PNG.',
+  ),
   AwaitingCIBaseline(
     'signature-v3_page-390.light.png',
     'awaiting the CI update_goldens dispatch for the new '
