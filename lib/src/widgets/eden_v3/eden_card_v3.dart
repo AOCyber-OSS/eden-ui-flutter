@@ -96,19 +96,35 @@ class _EdenCardV3State extends State<EdenCardV3> {
 
     if (!tappable) return box;
 
+    // The ring paints 2px outside the card without taking part in layout,
+    // so a tappable card lines up with the cards around it.
     return Semantics(
       button: true,
       label: card.title,
-      child: DecoratedBox(
-        key: const ValueKey<String>('eden-card-v3-focus'),
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: _focused ? s.focusRing : Colors.transparent,
-            width: 3,
+      child: Stack(
+        clipBehavior: Clip.none,
+        fit: StackFit.passthrough,
+        children: <Widget>[
+          box,
+          Positioned(
+            left: -5,
+            top: -5,
+            right: -5,
+            bottom: -5,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: const ValueKey<String>('eden-card-v3-focus'),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: _focused ? s.focusRing : Colors.transparent,
+                    width: 3,
+                  ),
+                  borderRadius: BorderRadius.circular(12 + 5),
+                ),
+              ),
+            ),
           ),
-          borderRadius: BorderRadius.circular(12 + 5),
-        ),
-        child: Padding(padding: const EdgeInsets.all(2), child: box),
+        ],
       ),
     );
   }

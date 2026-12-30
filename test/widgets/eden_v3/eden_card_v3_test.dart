@@ -7,7 +7,8 @@
 //   3. title 16 w700 in text, subtitle 12.5 in textSecondary, Plus Jakarta;
 //      a child replaces them, as in v2
 //   4. onTap fires once; onLongPress fires (interactive)
-//   5. keyboard focus draws the focus ring; no ring unfocused
+//   5. keyboard focus draws the focus ring; no ring unfocused; the ring
+//      takes no layout, so a tappable card is as wide as a plain one
 //   6. gradient / glass / image are ignored under v3
 //   7. without EdenUiV3Style the v2 card is drawn
 library;
@@ -129,6 +130,7 @@ void main() {
       (ring().border! as Border).top.color,
       EdenSurfaceV3Tokens.of(Brightness.light).focusRing,
     );
+    expect(tester.getSize(find.byKey(_box)).width, 320);
   });
 
   testWidgets('case 6: gradient, glass and image are ignored', (tester) async {
