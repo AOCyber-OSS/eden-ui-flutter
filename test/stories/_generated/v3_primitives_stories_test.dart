@@ -156,4 +156,32 @@ void main() {
         themeMode: ThemeMode.dark,
         width: 390);
   }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/next-step-dock — light — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/next-step-dock'),
+        themeMode: ThemeMode.light,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/next-step-dock — light — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/next-step-dock'),
+        themeMode: ThemeMode.light,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/next-step-dock — dark — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/next-step-dock'),
+        themeMode: ThemeMode.dark,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/next-step-dock — dark — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/next-step-dock'),
+        themeMode: ThemeMode.dark,
+        width: 390);
+  }, skip: kGoldenSkip);
 }
