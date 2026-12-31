@@ -4,6 +4,7 @@ library;
 
 import 'package:eden_ui_flutter/eden_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const ValueKey<String> _dock = ValueKey<String>('eden-next-step-dock');
@@ -84,9 +85,11 @@ void main() {
     );
     final Text label = tester.widget<Text>(find.text('Take payment'));
     expect(label.style!.color!.a, closeTo(0.38, 0.01));
-    final SemanticsNode node = tester.getSemantics(find.byKey(_primary));
+    final SemanticsData node = tester
+        .getSemantics(find.byKey(_primary))
+        .getSemanticsData();
     expect(node.flagsCollection.isButton, isTrue);
-    expect(node.flagsCollection.isEnabled, isNot(true));
+    expect(node.flagsCollection.isEnabled.toBoolOrNull(), isNot(true));
     await tester.tap(find.text('Take payment'), warnIfMissed: false);
   });
 
