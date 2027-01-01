@@ -210,22 +210,10 @@ class AwaitingCIBaseline {
 /// The eleventh window (eden-ui-flutter#88 part B: `v3-primitives/banners`,
 /// `v3-primitives/list-rows`) closed the same way: four baselines from the
 /// update_goldens dispatch, and their four entries deleted in that commit.
-/// The twelfth window (eden-ui-flutter#92: `v3-primitives/next-step-dock`) is
-/// open: two baselines await the update_goldens dispatch.
-const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
-  AwaitingCIBaseline(
-    'v3-primitives_next-step-dock.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/next-step-dock story (light) -- the Round 6 dock: steps, blocked, ready and neutral notes, Places, disabled primary '
-        '(eden-ui-flutter#92)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_next-step-dock.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/next-step-dock story (dark) -- the Round 6 dock: steps, blocked, ready and neutral notes, Places, disabled primary '
-        '(eden-ui-flutter#92)',
-  ),
-];
+/// The twelfth window (eden-ui-flutter#92: `v3-primitives/next-step-dock`)
+/// closed the same way: two baselines from the update_goldens dispatch, and
+/// their two entries deleted in that commit.
+const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
 /// two files can be compared by one map lookup.
