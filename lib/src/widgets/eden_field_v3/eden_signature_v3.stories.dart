@@ -127,12 +127,13 @@ class _SignatureBoard extends StatelessWidget {
                 ? EdenSignatureCapturePage(
                     title: 'Customer Signature',
                     signerName: 'Mr. Johnson',
+                    labels: _kStoryLabels,
                     initialStrokes: strokes,
                   )
                 : Scaffold(
                     appBar: AppBar(title: const Text('Customer Signature')),
                     body: EdenSignatureCaptureBodyV3(
-                      labels: const EdenSignatureCaptureLabels(),
+                      labels: _kStoryLabels,
                       instructions: 'Please sign in the box below',
                       signerName: 'Mr. Johnson',
                       error: error,
@@ -151,6 +152,16 @@ class _SignatureBoard extends StatelessWidget {
     );
   }
 }
+
+/// The page's own labels, with the signed-on line pinned to the day the
+/// baselines were recorded. The page dates a signature with the real clock,
+/// so without this every golden changed at midnight (eden-ui-flutter, 2027-01-01).
+const EdenSignatureCaptureLabels _kStoryLabels = EdenSignatureCaptureLabels(
+  signedOn: _storySignedOn,
+);
+
+String _storySignedOn(DateTime _) =>
+    const EdenSignatureCaptureLabels().signedOn(DateTime(2026, 12, 30));
 
 void _noop() {}
 
