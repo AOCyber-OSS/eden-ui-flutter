@@ -184,4 +184,32 @@ void main() {
         themeMode: ThemeMode.dark,
         width: 390);
   }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/field-cards — light — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/field-cards'),
+        themeMode: ThemeMode.light,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/field-cards — light — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/field-cards'),
+        themeMode: ThemeMode.light,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/field-cards — dark — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/field-cards'),
+        themeMode: ThemeMode.dark,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/field-cards — dark — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/field-cards'),
+        themeMode: ThemeMode.dark,
+        width: 390);
+  }, skip: kGoldenSkip);
 }
