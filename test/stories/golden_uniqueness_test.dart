@@ -217,70 +217,10 @@ class AwaitingCIBaseline {
 /// closed the same way: two baselines from the update_goldens dispatch, and
 /// their two entries deleted in that commit.
 /// The fourteenth window (eden-ui-flutter#99-#104: `v3-primitives/truck-day-board`,
-/// `booking`, `pay`, `sign`, `crew-day`) is open: ten baselines await the
-/// update_goldens dispatch.
-const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[
-  AwaitingCIBaseline(
-    'v3-primitives_truck-day-board.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/truck-day-board story (light) -- the day-by-truck board with a now line and an open slot '
-        '(eden-ui-flutter#99)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_truck-day-board.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/truck-day-board story (dark) -- the day-by-truck board with a now line and an open slot '
-        '(eden-ui-flutter#99)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_booking.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/booking story (light) -- ranked slot choices and start times '
-        '(eden-ui-flutter#100)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_booking.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/booking story (dark) -- ranked slot choices and start times '
-        '(eden-ui-flutter#100)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_pay.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/pay story (light) -- tap, declined and paid cards and a disabled method '
-        '(eden-ui-flutter#101)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_sign.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/sign story (light) -- the typed signature, agreed '
-        '(eden-ui-flutter#102)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_pay.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/pay story (dark) -- tap, declined and paid cards and a disabled method '
-        '(eden-ui-flutter#101)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_sign.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/sign story (dark) -- the typed signature, agreed '
-        '(eden-ui-flutter#102)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_crew-day.light.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/crew-day story (light) -- the truck-day card and the Places count badge '
-        '(eden-ui-flutter#103, #104)',
-  ),
-  AwaitingCIBaseline(
-    'v3-primitives_crew-day.dark.png',
-    'awaiting the CI update_goldens dispatch for the new '
-        'v3-primitives/crew-day story (dark) -- the truck-day card and the Places count badge '
-        '(eden-ui-flutter#103, #104)',
-  ),
-];
+/// `booking`, `pay`, `sign`, `crew-day`) closed the same way: ten baselines
+/// from the update_goldens dispatch, and their ten entries deleted in that
+/// commit.
+const List<AwaitingCIBaseline> kAwaitingCIBaseline = <AwaitingCIBaseline>[];
 
 /// Every committed baseline, keyed by file name, with its bytes base64'd so
 /// two files can be compared by one map lookup.
