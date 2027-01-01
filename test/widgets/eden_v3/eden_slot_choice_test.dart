@@ -119,7 +119,7 @@ void main() {
           .getSemantics(find.byKey(_choice(i)))
           .getSemanticsData();
       expect(d.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
-      expect(d.flagsCollection.isChecked.toBoolOrNull(), i == 0);
+      expect(d.flagsCollection.isChecked.name, i == 0 ? 'isTrue' : 'isFalse');
     }
     expect(
       tester.getSemantics(find.byKey(_choice(0))).getSemanticsData().label,
@@ -176,7 +176,7 @@ void main() {
           .getSemantics(find.byKey(_chip(i)))
           .getSemanticsData();
       expect(d.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
-      expect(d.flagsCollection.isChecked.toBoolOrNull(), i == 1);
+      expect(d.flagsCollection.isChecked.name, i == 1 ? 'isTrue' : 'isFalse');
     }
     h.dispose();
   });
