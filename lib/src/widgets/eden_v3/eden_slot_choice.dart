@@ -12,6 +12,7 @@ class EdenSlotChoice {
     required this.when,
     this.tag,
     this.reason,
+    this.enabled = true,
   });
 
   /// Who, such as "Priya Shah · Truck 4", or "No truck yet".
@@ -25,6 +26,9 @@ class EdenSlotChoice {
 
   /// Why it ranks where it does, such as "Same tech as her last visit".
   final String? reason;
+
+  /// False for an option that can't be picked here: muted and inert.
+  final bool enabled;
 }
 
 /// The ranked technician-and-time list from the approved v3 SlotPicker phone
@@ -94,6 +98,9 @@ class _Choice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final EdenBrandTokens t = tokens;
+    final bool live = choice.enabled;
+    final Color ink = live ? t.text : t.textMuted;
+    final Color quiet = live ? t.textSecondary : t.textMuted;
     final String? tag = choice.tag;
     final String? reason = choice.reason;
     final BorderRadius radius = BorderRadius.circular(10);
@@ -102,6 +109,7 @@ class _Choice extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       checked: on,
       button: true,
+      enabled: live,
       label: <String>[choice.title, choice.when, ?tag, ?reason].join(', '),
       excludeSemantics: true,
       child: DecoratedBox(
@@ -115,7 +123,7 @@ class _Choice extends StatelessWidget {
           type: MaterialType.transparency,
           borderRadius: radius,
           child: InkWell(
-            onTap: onTap,
+            onTap: live ? onTap : null,
             borderRadius: radius,
             overlayColor: edenNeutralOverlay(t),
             child: ConstrainedBox(
@@ -142,7 +150,7 @@ class _Choice extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             choice.title,
-                            style: edenPhoneText(15, FontWeight.w700, t.text),
+                            style: edenPhoneText(15, FontWeight.w700, ink),
                           ),
                           const SizedBox(height: 2),
                           Wrap(
@@ -151,7 +159,7 @@ class _Choice extends StatelessWidget {
                             children: <Widget>[
                               Text(
                                 choice.when,
-                                style: edenPhoneText(13, FontWeight.w500, t.text),
+                                style: edenPhoneText(13, FontWeight.w500, ink),
                               ),
                               if (tag != null)
                                 DecoratedBox(
@@ -181,11 +189,7 @@ class _Choice extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               reason,
-                              style: edenPhoneText(
-                                13,
-                                FontWeight.w400,
-                                t.textSecondary,
-                              ),
+                              style: edenPhoneText(13, FontWeight.w400, quiet),
                             ),
                           ],
                         ],
