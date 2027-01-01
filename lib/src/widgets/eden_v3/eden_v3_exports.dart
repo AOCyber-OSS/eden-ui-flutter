@@ -8,3 +8,4 @@ export 'eden_next_step_dock.dart';
 export 'eden_truck_day_board.dart';
 export 'eden_slot_choice.dart';
 export 'eden_payment_status.dart';
+export 'eden_typed_signature.dart';
