@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/brand/eden_brand_tokens.dart';
 import '../../theme/brand/eden_surface_v3_tokens.dart';
+import '../eden_field_purpose.dart';
 import '../eden_phone_shell/eden_phone_shell_style.dart';
 
 /// The "Type name" signature from the approved Round 6 Sign board, in the
@@ -82,6 +83,10 @@ class _EdenTypedSignatureState extends State<EdenTypedSignature> {
         TextField(
           controller: _c,
           onChanged: widget.onNameChanged,
+          // The signer's full name: autofill offers it and the keyboard is
+          // the name keyboard.
+          autofillHints: EdenFieldPurpose.personName.semantics.autofillHints,
+          keyboardType: EdenFieldPurpose.personName.semantics.keyboardType,
           textCapitalization: TextCapitalization.words,
           style: edenPhoneText(16, FontWeight.w500, t.text),
           decoration: InputDecoration(

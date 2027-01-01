@@ -53,6 +53,16 @@ void main() {
     );
     await tester.enterText(find.byType(TextField), 'Kim A. Dyer');
     expect(typed.last, 'Kim A. Dyer');
+    // A person's name field: autofill offers the name, with the name keyboard.
+    final TextField field = tester.widget<TextField>(find.byType(TextField));
+    expect(
+      field.autofillHints,
+      EdenFieldPurpose.personName.semantics.autofillHints,
+    );
+    expect(
+      field.keyboardType,
+      EdenFieldPurpose.personName.semantics.keyboardType,
+    );
   });
 
   testWidgets('case 2: the preview', (tester) async {
