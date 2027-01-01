@@ -5,3 +5,4 @@ export 'eden_ui_v3_style.dart';
 export 'eden_icon_button.dart';
 export 'eden_list_row.dart';
 export 'eden_offline_strip.dart';
+export 'eden_checklist_group.dart';

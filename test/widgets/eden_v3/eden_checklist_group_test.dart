@@ -77,7 +77,7 @@ void main() {
       expect(find.byKey(ValueKey<String>(k)), findsOneWidget);
     }
     expect(
-      find.byKey(const ValueKey<String>('eden-checklist-group-divider')),
+      find.descendant(of: find.byKey(_card), matching: find.byType(Divider)),
       findsNWidgets(2),
     );
   });
