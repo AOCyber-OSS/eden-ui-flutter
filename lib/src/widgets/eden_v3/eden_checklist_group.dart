@@ -103,9 +103,7 @@ class _EdenChecklistGroupState extends State<EdenChecklistGroup>
             onTap: _tap,
             overlayColor: edenNeutralOverlay(t),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: kEdenPhoneMinTarget,
-              ),
+              constraints: const BoxConstraints(minHeight: kEdenPhoneMinTarget),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -160,24 +158,24 @@ class _EdenChecklistGroupState extends State<EdenChecklistGroup>
         border: Border.all(color: t.border),
         borderRadius: radius,
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            header,
-            if (_open)
-              for (int i = 0; i < widget.children.length; i++) ...<Widget>[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: t.border,
-                  ),
-                widget.children[i],
-              ],
-          ],
+      // Inset by the border so the header's fill never paints over the
+      // card's outline (a folded card would otherwise have none).
+      child: Padding(
+        padding: const EdgeInsets.all(1),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(11),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              header,
+              if (_open)
+                for (int i = 0; i < widget.children.length; i++) ...<Widget>[
+                  if (i > 0) Divider(height: 1, thickness: 1, color: t.border),
+                  widget.children[i],
+                ],
+            ],
+          ),
         ),
       ),
     );

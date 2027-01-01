@@ -417,11 +417,13 @@ class _FieldCards extends StatelessWidget {
                 EdenButton(
                   label: 'Navigate',
                   variant: EdenButtonVariant.secondary,
+                  fullWidth: true,
                   onPressed: _noop,
                 ),
                 EdenButton(
                   label: 'Message',
                   variant: EdenButtonVariant.secondary,
+                  fullWidth: true,
                   onPressed: _noop,
                 ),
               ],

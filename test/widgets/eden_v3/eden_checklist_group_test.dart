@@ -66,6 +66,12 @@ void main() {
     final BoxDecoration h = _deco(tester, _head);
     expect(h.color, t.bg);
     expect((h.border! as Border).bottom.color, t.border);
+    // The header sits inside the outline, so its fill never covers it.
+    final Rect card = tester.getRect(find.byKey(_card));
+    final Rect head = tester.getRect(find.byKey(_head));
+    expect(head.left - card.left, 1);
+    expect(card.right - head.right, 1);
+    expect(head.top - card.top, 1);
   });
 
   testWidgets('case 3: rows with hairlines between', (tester) async {
