@@ -31,9 +31,13 @@ import '../eden_banner.dart';
 import '../eden_card.dart';
 import '../../theme/brand/eden_field_tokens.dart';
 import '../eden_field_v3/eden_status_label.dart';
+import '../eden_field_v3/eden_checklist_row.dart';
+import 'eden_checklist_group.dart';
+import 'eden_field_job_card.dart';
 import 'eden_list_row.dart';
 import 'eden_next_step_dock.dart';
 import 'eden_icon_button.dart';
+import 'eden_offline_strip.dart';
 import 'eden_ui_v3_style.dart';
 
 /// The `v3-primitives` state fixtures. Registered by tool/gen_stories.dart.
@@ -98,6 +102,16 @@ final List<EdenStory> edenV3PrimitivesStories = <EdenStory>[
     inputModality: EdenInputModality.touch,
     viewportWidth: 390,
     build: (BuildContext context, _) => const _V3(child: _Docks()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/field-cards',
+    component: 'v3-primitives',
+    name: 'v3 offline strip, job card and checklist groups (Round 6 Job board)',
+    icon: Icons.assignment_outlined,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _FieldCards()),
   ),
 ];
 
@@ -365,3 +379,97 @@ class _Docks extends StatelessWidget {
     ],
   );
 }
+
+/// The top of the Round 6 Job board: the offline strip, the job card, and
+/// two phase cards, one open and one folded.
+class _FieldCards extends StatelessWidget {
+  const _FieldCards();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      EdenOfflineStrip(
+        title: 'Working offline',
+        detail: '3 changes waiting',
+        actionLabel: 'View',
+        onTap: _noop,
+      ),
+      Padding(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            EdenFieldJobCard(
+              status: EdenStatusLabel(
+                status: EdenFieldStatus.inProgress,
+                label: 'On site',
+              ),
+              statusMeta: 'Started 10:05',
+              title: 'Riverside Dental',
+              detail: '14 Elm St · 10:00–12:00',
+              tag: EdenFieldJobTag(
+                label: 'Truck 1',
+                color: Color(0xFFB45309),
+              ),
+              tagMeta: 'Hannah, Marcus',
+              actions: <Widget>[
+                EdenButton(
+                  label: 'Navigate',
+                  variant: EdenButtonVariant.secondary,
+                  fullWidth: true,
+                  onPressed: _noop,
+                ),
+                EdenButton(
+                  label: 'Message',
+                  variant: EdenButtonVariant.secondary,
+                  fullWidth: true,
+                  onPressed: _noop,
+                ),
+              ],
+            ),
+            SizedBox(height: 16),
+            EdenChecklistGroup(
+              title: 'On Site',
+              summary: '2 of 4',
+              children: <Widget>[
+                EdenChecklistRow(
+                  label: 'Arrival photo',
+                  checked: true,
+                  onChanged: _noopBool,
+                ),
+                EdenChecklistRow(
+                  label: 'Evaporator fan check',
+                  checked: true,
+                  onChanged: _noopBool,
+                  requiredLabel: 'Required',
+                ),
+                EdenChecklistRow(
+                  label: 'Replace evaporator fan motor',
+                  checked: false,
+                  onChanged: _noopBool,
+                  requiredLabel: 'Required',
+                  meta: 'Photo',
+                ),
+                EdenChecklistRow(
+                  label: 'Box temperature after repair',
+                  checked: false,
+                  onChanged: _noopBool,
+                ),
+              ],
+            ),
+            SizedBox(height: 16),
+            EdenChecklistGroup(
+              title: 'Wrap-up',
+              summary: '0 of 3',
+              initiallyExpanded: false,
+              children: <Widget>[SizedBox.shrink()],
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+void _noopBool(bool _) {}

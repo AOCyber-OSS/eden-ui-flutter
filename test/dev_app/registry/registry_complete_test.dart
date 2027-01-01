@@ -33,9 +33,11 @@ void main() {
   });
 
   test(
-      'registry has exactly 133 stories '
+      'registry has exactly 134 stories '
       '(6 interactive + 4 autofill/selection + 6 galleries + 33 static '
-      '+ 84 co-located)', () {
+      '+ 85 co-located)', () {
+    // 133 -> 134: eden-ui-flutter#95-#97 add `v3-primitives/field-cards`,
+    // co-located.
     // 132 -> 133: eden-ui-flutter#92 adds `v3-primitives/next-step-dock`,
     // co-located.
     // 130 -> 132: eden-ui-flutter#88 part B adds `v3-primitives/banners` and
@@ -179,7 +181,7 @@ void main() {
     // them, one because the payload says it is already committed — and
     // `narrow` is the Row of two buttons at 390, which at 1280 occupies a
     // fraction of the width where an overflow would be invisible.
-    expect(StoryRegistry.instance.all().length, equals(133));
+    expect(StoryRegistry.instance.all().length, equals(134));
   });
 
   test('all story ids are unique', () {
