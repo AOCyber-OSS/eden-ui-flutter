@@ -32,6 +32,7 @@ import '../eden_card.dart';
 import '../../theme/brand/eden_field_tokens.dart';
 import '../eden_field_v3/eden_status_label.dart';
 import 'eden_list_row.dart';
+import 'eden_next_step_dock.dart';
 import 'eden_icon_button.dart';
 import 'eden_ui_v3_style.dart';
 
@@ -87,6 +88,16 @@ final List<EdenStory> edenV3PrimitivesStories = <EdenStory>[
     inputModality: EdenInputModality.touch,
     viewportWidth: 390,
     build: (BuildContext context, _) => const _V3(child: _Rows()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/next-step-dock',
+    component: 'v3-primitives',
+    name: 'v3 next-step dock (Round 6 phone boards)',
+    icon: Icons.dock,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _Docks()),
   ),
 ];
 
@@ -292,6 +303,64 @@ class _Rows extends StatelessWidget {
           label: 'Needs crew',
         ),
         divider: false,
+      ),
+    ],
+  );
+}
+
+/// The dock as the Job, My Day and Pay boards draw it.
+class _Docks extends StatelessWidget {
+  const _Docks();
+
+  static const EdenDockSideAction _places = EdenDockSideAction(
+    icon: Icons.grid_view_outlined,
+    semanticLabel: 'Places',
+    onPressed: _noop,
+  );
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      EdenNextStepDock(
+        progress: EdenDockProgress(
+          steps: <EdenDockStep>[
+            EdenDockStep(EdenDockStepState.done, semanticLabel: 'Arrive, done'),
+            EdenDockStep(EdenDockStepState.done, semanticLabel: 'Look, done'),
+            EdenDockStep(
+              EdenDockStepState.waiting,
+              semanticLabel: 'Photos, waiting to sync',
+            ),
+            EdenDockStep(EdenDockStepState.current, semanticLabel: 'Sign, now'),
+            EdenDockStep(EdenDockStepState.todo, semanticLabel: 'Pay, to do'),
+            EdenDockStep(EdenDockStepState.todo, semanticLabel: 'Finish, to do'),
+          ],
+          label: 'Checklist',
+          count: '3 of 6',
+          next: 'Now: signature',
+        ),
+        note: EdenDockNote(
+          'Needs the customer signature before payment',
+          tone: EdenDockNoteTone.blocked,
+        ),
+        side: _places,
+        primary: EdenDockAction(label: 'Get signature', onPressed: _noop),
+      ),
+      SizedBox(height: 16),
+      EdenNextStepDock(
+        note: EdenDockNote(
+          'Next stop: Riverside Dental, 11:30',
+          tone: EdenDockNoteTone.ready,
+        ),
+        side: _places,
+        primary: EdenDockAction(label: 'Navigate', onPressed: _noop),
+        secondary: EdenDockAction(label: 'Call', onPressed: _noop),
+      ),
+      SizedBox(height: 16),
+      EdenNextStepDock(
+        note: EdenDockNote('Waiting for the card reader'),
+        side: _places,
+        primary: EdenDockAction(label: 'Take payment'),
       ),
     ],
   );
