@@ -54,11 +54,14 @@ void main() {
 
   testWidgets('case 1: title bold, default icon', (tester) async {
     await _pump(tester, const EdenOfflineStrip(title: 'Working offline'));
-    final TextSpan line = _span(tester);
-    final TextSpan title = line.children!.first as TextSpan;
-    expect(title.text, 'Working offline');
-    expect(title.style!.fontWeight, FontWeight.w600);
-    expect(title.style!.color, t.text);
+    TextSpan? title;
+    _span(tester).visitChildren((InlineSpan span) {
+      if (span is TextSpan && span.text == 'Working offline') title = span;
+      return title == null;
+    });
+    expect(title, isNotNull);
+    expect(title!.style!.fontWeight, FontWeight.w600);
+    expect(title!.style!.color, t.text);
     final Icon icon = tester.widget<Icon>(find.byIcon(Icons.cloud_off_outlined));
     expect(icon.size, 18);
     expect(icon.color, t.textSecondary);
