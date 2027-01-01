@@ -58,10 +58,13 @@ void main() {
     final SemanticsHandle h = tester.ensureSemantics();
     await _pump(
       tester,
-      const EdenCountBadge(
+      EdenCountBadge(
         count: 1,
         semanticLabel: '1 new notification',
-        child: Tooltip(message: 'Account', child: SizedBox(width: 40, height: 40)),
+        child: Semantics(
+          label: 'Account',
+          child: const SizedBox(width: 40, height: 40),
+        ),
       ),
     );
     expect(find.bySemanticsLabel(RegExp('1 new notification')), findsOneWidget);
