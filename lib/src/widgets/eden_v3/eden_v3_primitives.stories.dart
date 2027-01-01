@@ -32,12 +32,19 @@ import '../eden_card.dart';
 import '../../theme/brand/eden_field_tokens.dart';
 import '../eden_field_v3/eden_status_label.dart';
 import '../eden_field_v3/eden_checklist_row.dart';
+import '../scheduler/scheduler_models.dart';
 import 'eden_checklist_group.dart';
+import 'eden_count_badge.dart';
 import 'eden_field_job_card.dart';
 import 'eden_list_row.dart';
 import 'eden_next_step_dock.dart';
 import 'eden_icon_button.dart';
 import 'eden_offline_strip.dart';
+import 'eden_payment_status.dart';
+import 'eden_slot_choice.dart';
+import 'eden_truck_day_board.dart';
+import 'eden_truck_day_card.dart';
+import 'eden_typed_signature.dart';
 import 'eden_ui_v3_style.dart';
 
 /// The `v3-primitives` state fixtures. Registered by tool/gen_stories.dart.
@@ -112,6 +119,56 @@ final List<EdenStory> edenV3PrimitivesStories = <EdenStory>[
     inputModality: EdenInputModality.touch,
     viewportWidth: 390,
     build: (BuildContext context, _) => const _V3(child: _FieldCards()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/truck-day-board',
+    component: 'v3-primitives',
+    name: 'v3 day by truck (v3 Schedule phone board)',
+    icon: Icons.view_week_outlined,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _TruckDay()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/booking',
+    component: 'v3-primitives',
+    name: 'v3 ranked slot picker and start times (v3 SlotPicker board)',
+    icon: Icons.event_available_outlined,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _Booking()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/pay',
+    component: 'v3-primitives',
+    name: 'v3 payment states and a disabled method (Round 6 Pay board)',
+    icon: Icons.payments_outlined,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _Pay()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/sign',
+    component: 'v3-primitives',
+    name: 'v3 typed signature (Round 6 Sign board)',
+    icon: Icons.draw_outlined,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _Sign()),
+  ),
+  EdenStory(
+    id: 'v3-primitives/crew-day',
+    component: 'v3-primitives',
+    name: 'v3 truck-day card and Places count badge (v3 CrewDay board)',
+    icon: Icons.groups_outlined,
+    knobs: const [],
+    inputModality: EdenInputModality.touch,
+    viewportWidth: 390,
+    build: (BuildContext context, _) => const _V3(child: _CrewDay()),
   ),
 ];
 
@@ -473,3 +530,282 @@ class _FieldCards extends StatelessWidget {
 }
 
 void _noopBool(bool _) {}
+
+final DateTime _kDay = DateTime(2026, 12, 10);
+DateTime _at(int h, [int m = 0]) => DateTime(2026, 12, 10, h, m);
+
+/// The v3 Schedule phone board: three trucks, 7 AM to 5 PM, now at 9:40 (a
+/// fixed time: the board never reads the clock), and an open slot.
+class _TruckDay extends StatelessWidget {
+  const _TruckDay();
+
+  @override
+  Widget build(BuildContext context) => EdenTruckDayBoard(
+    day: _kDay,
+    now: _at(9, 40),
+    trucks: const <EdenSchedulerResource>[
+      EdenSchedulerResource(id: 't2', name: 'Truck 2', color: Color(0xFF2563EB)),
+      EdenSchedulerResource(id: 't3', name: 'Truck 3', color: Color(0xFF059669)),
+      EdenSchedulerResource(id: 't4', name: 'Truck 4', color: Color(0xFFB45309)),
+    ],
+    laneMeta: (EdenSchedulerResource r) => switch (r.id) {
+      't2' => 'Dana · 8 of 8 h',
+      't3' => 'Tom · 20 min late',
+      _ => 'Priya · 6.5 of 8 h',
+    },
+    events: <EdenSchedulerEvent>[
+      EdenSchedulerEvent(
+        id: 'heat',
+        title: 'Heat pump install · day 2 of 3',
+        assignee: 'Karen Thibodeau',
+        start: _at(7, 30),
+        end: _at(11, 30),
+        resourceIds: const <String>['t2'],
+      ),
+      EdenSchedulerEvent(
+        id: 'boiler',
+        title: 'Boiler no-heat',
+        start: _at(12, 15),
+        end: _at(13, 15),
+        resourceIds: const <String>['t2'],
+      ),
+      EdenSchedulerEvent(
+        id: 'svc',
+        title: 'Annual service',
+        assignee: 'Mark Bouchard',
+        start: _at(7, 30),
+        end: _at(9),
+        resourceIds: const <String>['t3'],
+      ),
+      EdenSchedulerEvent(
+        id: 'filter',
+        title: 'Furnace filter check',
+        start: _at(10),
+        end: _at(11, 15),
+        resourceIds: const <String>['t3'],
+      ),
+      EdenSchedulerEvent(
+        id: 'drain',
+        title: 'Drain cleaning',
+        assignee: 'Old Port Café',
+        start: _at(13),
+        end: _at(14, 30),
+        resourceIds: const <String>['t3'],
+      ),
+      EdenSchedulerEvent(
+        id: 'split',
+        title: 'Mini-split clean',
+        assignee: 'Robert Gagnon',
+        start: _at(8),
+        end: _at(9, 30),
+        resourceIds: const <String>['t4'],
+      ),
+      EdenSchedulerEvent(
+        id: 'noheat',
+        title: 'No-heat call',
+        assignee: 'Paul Nadeau',
+        start: _at(10),
+        end: _at(11, 30),
+        resourceIds: const <String>['t4'],
+      ),
+    ],
+    openSlots: <EdenTruckDaySlot>[
+      EdenTruckDaySlot(
+        truckId: 't4',
+        start: _at(12),
+        end: _at(13),
+        label: '+ Book 12:00',
+        onTap: _noop,
+      ),
+    ],
+    onEventTap: (_) {},
+  );
+}
+
+/// The v3 SlotPicker board: ranked choices, then start times.
+class _Booking extends StatelessWidget {
+  const _Booking();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      EdenSlotChoiceList(
+        choices: const <EdenSlotChoice>[
+          EdenSlotChoice(
+            title: 'Priya Shah · Truck 4',
+            when: 'Fri, Dec 11 · 9:30–11:00 AM',
+            tag: 'Suggested',
+            reason: 'Open morning, 12 min from the last stop',
+          ),
+          EdenSlotChoice(
+            title: 'Tom Okafor · Truck 3',
+            when: 'Fri, Dec 11 · 12:00–1:30 PM',
+            reason: 'Same tech as her last visit',
+          ),
+          EdenSlotChoice(
+            title: 'Dana Ruiz · Truck 2',
+            when: 'Mon, Dec 14 · 8:00–9:30 AM',
+            reason: 'First stop of the day',
+          ),
+          EdenSlotChoice(
+            title: 'No truck yet',
+            when: 'Pick a time window, assign later',
+          ),
+        ],
+        selected: 0,
+        onSelected: (_) {},
+      ),
+      const SizedBox(height: 16),
+      EdenStartTimeGrid(
+        times: const <EdenStartTime>[
+          EdenStartTime(label: '8:00', sub: 'Robert Gagnon', available: false),
+          EdenStartTime(label: '9:30', sub: 'Open'),
+          EdenStartTime(label: '10:00', sub: 'Open'),
+          EdenStartTime(label: '10:30', sub: 'Open'),
+        ],
+        selected: 1,
+        onSelected: (_) {},
+      ),
+    ],
+  );
+}
+
+/// The Round 6 Pay board: the three payment states and a method that can't
+/// be used here.
+class _Pay extends StatelessWidget {
+  const _Pay();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      const EdenPaymentStatus(
+        tone: EdenPaymentTone.tap,
+        title: 'Hold the card near the phone',
+        amount: r'$412.00 · Kim Dyer',
+        actionLabel: 'Key in card',
+        onAction: _noop,
+      ),
+      const SizedBox(height: 12),
+      const EdenPaymentStatus(
+        tone: EdenPaymentTone.declined,
+        title: 'Card declined',
+        note: 'Visa ·· 4242 · declined by the bank at 2:14. Nothing was charged.',
+      ),
+      const SizedBox(height: 12),
+      const EdenPaymentStatus(
+        tone: EdenPaymentTone.paid,
+        title: 'Payment collected',
+        amount: r'$412.00 · Card',
+      ),
+      const SizedBox(height: 12),
+      EdenSlotChoiceList(
+        choices: const <EdenSlotChoice>[
+          EdenSlotChoice(title: 'Card', when: 'Tap, insert or key in'),
+          EdenSlotChoice(
+            title: 'Tap to pay',
+            when: 'Needs a card reader',
+            enabled: false,
+          ),
+        ],
+        selected: 0,
+        onSelected: (_) {},
+      ),
+    ],
+  );
+}
+
+/// The Round 6 Sign board's "Type name" mode.
+class _Sign extends StatelessWidget {
+  const _Sign();
+
+  @override
+  Widget build(BuildContext context) => EdenTypedSignature(
+    nameLabel: 'Full name',
+    name: 'Kim Dyer',
+    onNameChanged: (_) {},
+    agreeLabel: 'I agree that typing my name is my signature.',
+    agreed: true,
+    onAgreedChanged: (_) {},
+  );
+}
+
+/// The v3 CrewDay board: one truck's day with a blocker, and the Places
+/// account avatar with its count.
+class _CrewDay extends StatelessWidget {
+  const _CrewDay();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Align(
+        alignment: Alignment.centerLeft,
+        child: EdenCountBadge(
+          count: 1,
+          semanticLabel: '1 new notification',
+          child: EdenAvatar(initials: 'KT'),
+        ),
+      ),
+      SizedBox(height: 16),
+      EdenTruckDayCard(
+        laneColor: Color(0xFF2563EB),
+        title: 'Truck 2 · Karen Thibodeau',
+        action: EdenButton(
+          label: 'Open',
+          size: EdenButtonSize.sm,
+          variant: EdenButtonVariant.secondary,
+          onPressed: _noop,
+        ),
+        meta: 'Heat pump install · day 2 of 3 · Checklist 24 of 48',
+        progress: 0.5,
+        progressLabel: '50% done',
+        crew: <EdenTruckDayMember>[
+          EdenTruckDayMember(
+            name: 'Dana Ruiz · 2.6 h',
+            status: EdenStatusLabel(
+              status: EdenFieldStatus.inProgress,
+              label: 'On site',
+            ),
+          ),
+          EdenTruckDayMember(
+            name: 'Cody Lavoie · 2.6 h',
+            status: EdenStatusLabel(
+              status: EdenFieldStatus.inProgress,
+              label: 'On site',
+            ),
+            action: EdenButton(
+              label: 'Reassign',
+              size: EdenButtonSize.sm,
+              variant: EdenButtonVariant.secondary,
+              onPressed: _noop,
+            ),
+          ),
+        ],
+      ),
+      SizedBox(height: 12),
+      EdenTruckDayCard(
+        laneColor: Color(0xFF7C3AED),
+        title: 'Truck 1 · Zindle residence',
+        meta: 'Gorham · 2nd floor runs 3 of 7 · Sam Pelletier lead',
+        progress: 0.43,
+        progressLabel: '43% done',
+        banner: EdenBanner(
+          message: 'Blocker 9:15 AM · waiting on the electrician',
+          variant: EdenBannerVariant.danger,
+          dismissible: false,
+        ),
+        crew: <EdenTruckDayMember>[
+          EdenTruckDayMember(
+            name: 'Sam Pelletier · 2.7 h',
+            status: EdenStatusLabel(
+              status: EdenFieldStatus.urgent,
+              label: 'Blocked',
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
