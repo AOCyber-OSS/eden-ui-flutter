@@ -101,6 +101,34 @@ void main() {
         width: 390);
   }, skip: kGoldenSkip);
 
+  testWidgets('v3-primitives/truck-day-board — light — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/truck-day-board'),
+        themeMode: ThemeMode.light,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/truck-day-board — light — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/truck-day-board'),
+        themeMode: ThemeMode.light,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/truck-day-board — dark — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/truck-day-board'),
+        themeMode: ThemeMode.dark,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/truck-day-board — dark — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/truck-day-board'),
+        themeMode: ThemeMode.dark,
+        width: 390);
+  }, skip: kGoldenSkip);
+
   testWidgets('v3-primitives/icon-buttons — light — expectUiSane', (tester) async {
     await expectStorySane(tester, storyById('v3-primitives/icon-buttons'),
         themeMode: ThemeMode.light,
@@ -209,6 +237,118 @@ void main() {
   testWidgets('v3-primitives/field-cards — dark — golden$kGoldenSkipSuffix',
       (tester) async {
     await expectStoryGolden(tester, storyById('v3-primitives/field-cards'),
+        themeMode: ThemeMode.dark,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/pay — light — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/pay'),
+        themeMode: ThemeMode.light,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/pay — light — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/pay'),
+        themeMode: ThemeMode.light,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/pay — dark — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/pay'),
+        themeMode: ThemeMode.dark,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/pay — dark — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/pay'),
+        themeMode: ThemeMode.dark,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/booking — light — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/booking'),
+        themeMode: ThemeMode.light,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/booking — light — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/booking'),
+        themeMode: ThemeMode.light,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/booking — dark — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/booking'),
+        themeMode: ThemeMode.dark,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/booking — dark — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/booking'),
+        themeMode: ThemeMode.dark,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/crew-day — light — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/crew-day'),
+        themeMode: ThemeMode.light,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/crew-day — light — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/crew-day'),
+        themeMode: ThemeMode.light,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/crew-day — dark — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/crew-day'),
+        themeMode: ThemeMode.dark,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/crew-day — dark — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/crew-day'),
+        themeMode: ThemeMode.dark,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/sign — light — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/sign'),
+        themeMode: ThemeMode.light,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/sign — light — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/sign'),
+        themeMode: ThemeMode.light,
+        width: 390);
+  }, skip: kGoldenSkip);
+
+  testWidgets('v3-primitives/sign — dark — expectUiSane', (tester) async {
+    await expectStorySane(tester, storyById('v3-primitives/sign'),
+        themeMode: ThemeMode.dark,
+        width: 390,
+        inputModality: EdenInputModality.touch);
+  });
+
+  testWidgets('v3-primitives/sign — dark — golden$kGoldenSkipSuffix',
+      (tester) async {
+    await expectStoryGolden(tester, storyById('v3-primitives/sign'),
         themeMode: ThemeMode.dark,
         width: 390);
   }, skip: kGoldenSkip);
