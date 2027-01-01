@@ -386,29 +386,29 @@ class _FieldCards extends StatelessWidget {
   const _FieldCards();
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => const Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
-      const EdenOfflineStrip(
+      EdenOfflineStrip(
         title: 'Working offline',
         detail: '3 changes waiting',
         actionLabel: 'View',
         onTap: _noop,
       ),
       Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             EdenFieldJobCard(
-              status: const EdenStatusLabel(
+              status: EdenStatusLabel(
                 status: EdenFieldStatus.inProgress,
                 label: 'On site',
               ),
               statusMeta: 'Started 10:05',
               title: 'Riverside Dental',
               detail: '14 Elm St · 10:00–12:00',
-              tag: const EdenFieldJobTag(
+              tag: EdenFieldJobTag(
                 label: 'Truck 1',
                 color: Color(0xFFB45309),
               ),
@@ -426,8 +426,8 @@ class _FieldCards extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            const EdenChecklistGroup(
+            SizedBox(height: 16),
+            EdenChecklistGroup(
               title: 'On Site',
               summary: '2 of 4',
               children: <Widget>[
@@ -456,8 +456,8 @@ class _FieldCards extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            const EdenChecklistGroup(
+            SizedBox(height: 16),
+            EdenChecklistGroup(
               title: 'Wrap-up',
               summary: '0 of 3',
               initiallyExpanded: false,
