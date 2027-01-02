@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.6.0
+
+Additive only. The four everyday widgets that gained a v3 look (button, card, banner, avatar) draw it only under `EdenUiV3Style.attachTo(theme)`: an app that doesn't attach it renders exactly as on 2.5.0 (checked by rendering each widget with no extension before and after and comparing the PNGs byte for byte). Everything else here is new and always v3. Every word these parts draw comes from the caller, and none of them shows a toast.
+
+### Added: v3 looks for the everyday widgets, opt-in (#88: #90, #91)
+
+- `EdenUiV3Style` (`ThemeExtension`, `attachTo(theme)`): opts a subtree into the v3 look.
+- `EdenSurfaceV3Tokens` (`context.edenSurfaceV3`): the v3 neutrals `EdenBrandTokens` lacks (strong border, control edge, selected and "now" fills, late and urgent tones, focus ring, elev1 shadow, accent edge).
+- Under `EdenUiV3Style`: `EdenButton` (variants, sizes, pill, 48 tap target), `EdenCard` (surface, hairline, elev1, focus ring outside layout), `EdenBanner` (inline; dismiss named by the platform's close label) and `EdenAvatar` (initials on text ink, empty instead of "?").
+- New: `EdenIconButton` (required semantic label, ghost variant) and `EdenListRow` (leading, title, subtitle, trailing, selected, divider).
+
+### Added: Round 6 and v3 phone board parts (#92, #95-#97, #99-#104: #93, #98, #105)
+
+- `EdenNextStepDock`: step bar (done, current, waiting to sync, to do), label line, blocked/ready/neutral note, Places side button, primary and secondary.
+- `EdenOfflineStrip`: "Working offline · 3 changes waiting · View", one button, one screen-reader sentence. The app decides when it shows.
+- `EdenChecklistGroup`: a foldable phase card (title, summary, chevron) around the caller's rows; controlled or uncontrolled.
+- `EdenFieldJobCard`: status, customer, detail, lane tag (ink picked for 4.5:1 on any lane colour), crew, equal-width actions. Named for field work because `EdenJobCard` is the CI/CD card.
+- `EdenTruckDayBoard`: trucks against an hour axis from `EdenSchedulerResource` and `EdenSchedulerEvent`, reusing `EdenSchedulerV3Block` and `EdenSchedulerV3NowLine`. The now line is drawn at a `now` the caller passes; the board never reads the clock. Lanes scroll sideways under a fixed hour column past 104 each.
+- `EdenSlotChoiceList` and `EdenStartTimeGrid`: ranked technician-and-time radios (title, when, tag, reason; `enabled: false` for a choice that can't be used) and start-time chips (taken times muted and inert). Selection is neutral, never gold.
+- `EdenPaymentStatus`: tap, declined (a live region) and paid.
+- `EdenTypedSignature`: name field (personName purpose), italic preview, and an "I agree" checkbox row.
+- `EdenCountBadge`: a count on any child's corner ("99+", nothing at 0).
+- `EdenTruckDayCard`: lane swatch, title and action, meta, progress with a caller label, blocker slot, crew rows, footer slot.
+
+### Fixed
+
+- The `signature-v3` stories pin their signed-on date, so their goldens no longer change when the date does (#94).
+
+Known follow-ups: `EdenSchedulerV3Block` draws no status line and shows one title line in narrow lanes; `EdenProgress` has no v3 look yet.
+
 ## 2.5.0
 
 Additive only. Every new look is opt-in, and an app that doesn't attach the new theme extensions renders exactly as on 2.4.0 (checked by rendering each touched widget with no extension before and after and comparing the PNGs byte for byte).
